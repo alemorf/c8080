@@ -24,6 +24,13 @@
 #include <stdio.h>
 #include <stdint.h>
 
+void hx(int x) {
+    putchar(x);
+}
+void High(int x) {
+    hx(x);
+}
+
 int main(int, char **) {
     int8_t i = -1;
     int j = i < 2;
@@ -40,11 +47,13 @@ int main(int, char **) {
     printf("%d\n", a < b);  // ASSERT:1
     printf("%d\n", b < a);  // ASSERT:0
 
-    a = -20000; b = -10000;
+    a = -20000;
+    b = -10000;
     printf("%d\n", a < b);  // ASSERT:1
     printf("%d\n", b < a);  // ASSERT:0
 
-    a = -32767 - 1; b = 32767;
+    a = -32767 - 1;
+    b = 32767;
     printf("%d\n", a < b);  // ASSERT:1
     printf("%d\n", a < a);  // ASSERT:0
 
@@ -52,19 +61,23 @@ int main(int, char **) {
     printf("%d\n", a32 < b32);  // ASSERT:1
     printf("%d\n", b32 < a32);  // ASSERT:0
 
-    a32 = -0x20000000L; b32 = -0x10000000L;
+    a32 = -0x20000000L;
+    b32 = -0x10000000L;
     printf("%d\n", a32 < b32);  // ASSERT:1
     printf("%d\n", b32 < a32);  // ASSERT:0
 
-    a32 = -0x00010002L; b32 = -0x00010001L;
+    a32 = -0x00010002L;
+    b32 = -0x00010001L;
     printf("%d\n", a32 < b32);  // ASSERT:1
     printf("%d\n", b32 < a32);  // ASSERT:0
 
-    a32 = 0x7FFFFFFFL; b32 = -0x7FFFFFFFL - 1;
+    a32 = 0x7FFFFFFFL;
+    b32 = -0x7FFFFFFFL - 1;
     printf("%d\n", b32 < a32);  // ASSERT:1
     printf("%d\n", a32 < b32);  // ASSERT:0
     printf("%d\n", b32 < b32);  // ASSERT:0
 
+    High('B');  // ASSERT:B
+
     return 1;
 }
-

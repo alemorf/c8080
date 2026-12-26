@@ -39,7 +39,6 @@ bool ParseOutputFormat(enum OutputFormat &result, CString str) {
 void RegisterProhibitedOutputNames(CProgramm &programm) {
     static const char *prohibited_output_names[] = {
         // These names conflicts with static headers
-
         "__begin",
         "__entry",
         "__bss",
@@ -50,6 +49,18 @@ void RegisterProhibitedOutputNames(CProgramm &programm) {
         //      ld a, (a)
         //   a: db 10
 
+        // Built-in SjASMPlus macros and counters
+        "__date__",
+        "__time__",
+        "__line__",
+        "__file__",
+        "__pass__",
+        "__version__",
+        "__errors__",
+        "__warnings__",
+        "__counter__",
+
+        // 8-bit registers
         "a",
         "b",
         "c",
@@ -58,17 +69,67 @@ void RegisterProhibitedOutputNames(CProgramm &programm) {
         "f",
         "h",
         "l",
-        "h",
         "i",
         "r",
+
+        // Undocumented 8-bit index register halves (all SjASMPlus aliases)
+        "ixh",
+        "ixl",
+        "hx",
+        "lx",
+        "xh",
+        "xl",
+        "iyh",
+        "iyl",
+        "hy",
+        "ly",
+        "yh",
+        "yl",
+
+        // 16-bit register pairs
+        "af",
         "bc",
         "de",
         "hl",
         "sp",
         "ix",
         "iy",
-        "ixl",
-        "iyl",
+
+        // Condition flags (conflict in jp/call/ret/jr; "c" is already listed above)
+        "z",
+        "nz",
+        "nc",
+        "po",
+        "pe",
+        "p",
+        "m",
+
+        // Built-in SjASMPlus unary and functional expression operators
+        "high",
+        "low",
+        "lsb",
+        "msb",
+        "not",
+        "abs",
+        "exist",
+        "sizeof",
+        "pair",
+        "u8",
+        "i8",
+        "u16",
+        "i16",
+        "u24",
+        "i24",
+        "u32",
+        "i32",
+
+        // Built-in SjASMPlus binary expression operators
+        "mod",
+        "shl",
+        "shr",
+        "and",
+        "or",
+        "xor",
     };
 
     for (auto name : prohibited_output_names)
