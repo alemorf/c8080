@@ -21,18 +21,19 @@
 set -e
 
 check() {
-    local base="${1%.c}"
-    local out="$base.com"
+    local out="test.com"
     local expected actual
 
-    echo "Test $1"
-
-    ../c8080 -DARCH_CPM -o"$out" "$1"
-
     expected=$(grep -oP '// ASSERT:\s*\K.*?(?=\s*$)' "$1" || true)
-    actual=$(tnylpo -b "$out" | tr -d '\r')
 
+    echo "Host test $1"
+
+    gcc -std=c2x -otmptest.host "$1"
+    actual=$(./tmptest.host | tr -d '\r')
+
+    echo "---"
     if [ "$actual" != "$expected" ]; then
+        echo "Host test $1"
         echo "--- Expected ---" >&2
         echo "$expected" >&2
         echo "--- Actual ---" >&2
@@ -40,10 +41,28 @@ check() {
         exit 1
     fi
 
-    rm -f "$base".{asm,com,lst}
+    echo "8080 test $1"
+
+    ../c8080 -DARCH_CPM -otmptest.com "$1"
+    actual=$(tnylpo -b tmptest.com | tr -d '\r')
+
+    if [ "$actual" != "$expected" ]; then
+        echo "8080 test $1"
+        echo "--- Expected ---" >&2
+        echo "$expected" >&2
+        echo "--- Actual ---" >&2
+        echo "$actual" >&2
+        exit 1
+    fi
+
+    rm -f tmptest.{asm,lst,com,host}
 }
 
 check 20261226.c
+check preprocessor_args.c
+check preprocessor_elif.c
+check preprocessor_else_else.c
+# BAD check preprocessor_stringify.c
 
 echo "ALL TESTS DONE"
 

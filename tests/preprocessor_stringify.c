@@ -13,9 +13,9 @@
 #endif
 
 int main(int, char **) {
-    puts(A(  \x21) "TAB");
-    puts(A(N(3)));
-    puts(B(Hello));
+    puts(A(  \x21) "TAB");  // ASSERT:!TAB
+    puts(A(N(3)));          // ASSERT:N(3)
+    puts(B(Hello));         // ASSERT:HelloHelloHello
 #ifdef FAIL
     puts(#Hello);
     E1(Hello)
