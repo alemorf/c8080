@@ -25,11 +25,6 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# Список временно отключённых тестов
-declare -A SKIP_TESTS=(
-    ["preprocessor_stringify.c"]=1
-)
-
 check() {
     local file="$1"
     local c8080_flags=""
@@ -56,7 +51,6 @@ check() {
     fi
 
     echo "8080 test $file $c8080_flags"
-    # shellcheck disable=SC2086
     ../c8080 -DARCH_CPM $c8080_flags -otmptest.com "$file"
     if [[ -z "$c8080_flags" ]]; then
         actual=$(timeout 5s tnylpo -b tmptest.com | tr -d '\r')
@@ -77,10 +71,6 @@ if [ $# -gt 0 ]; then
 else
     for f in *.c; do
         [ -e "$f" ] || continue
-        if [[ -n "${SKIP_TESTS[$f]:-}" ]]; then
-            echo "Skipping $f"
-            continue
-        fi
         check "$f"
     done
 fi
