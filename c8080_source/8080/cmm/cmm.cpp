@@ -290,7 +290,7 @@ void Cmm::CompileAlu(CNodePtr &n, AsmAlu alu) {
 }
 
 void Cmm::CompileAlu(CNodePtr &n, AsmAlu alu, Arg &a, Arg &b) {
-    if (a.IsHl() && b.Is16Sp())
+    if (a.IsHl() && b.Is16Sp() && alu == ALU_ADD)
         return out.add_hl_reg(b.reg);
     if (a.IsA()) {
         if (b.Is8M())
