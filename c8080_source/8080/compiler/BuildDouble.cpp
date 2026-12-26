@@ -33,9 +33,11 @@ bool Compiler::BuildDouble(CNodePtr &node, AsmRegister reg, CNodePtr &a, AsmRegi
         assert(out.measure_regs == 0);
         out.measure_args_id = 0;
 
-        MeasureArgsBegin();
-        Case_Double(a, a_reg, b, b_reg, b_case);
-        MeasureArgsEnd(1);
+        if (a->type != CNT_POP) {
+            MeasureArgsBegin();
+            Case_Double(a, a_reg, b, b_reg, b_case);
+            MeasureArgsEnd(1);
+        }
 
         MeasureArgsBegin();
         Case_Double(b, b_reg, a, a_reg, a_case);

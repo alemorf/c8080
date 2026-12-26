@@ -118,8 +118,11 @@ bool Compiler::Case_Set16_NM(CNodePtr &node, AsmRegister reg) {
 }
 
 bool Compiler::Case_Set32_MM(CNodePtr &node, AsmRegister reg) {
-    Build(node->a->a, R16_HL);
-    out.push_hl();
+    // CNT_POP means that the node->b will leave an address on the stack
+    if (node->a->a->type != CNT_POP) {
+        Build(node->a->a, R16_HL);
+        out.push_hl();
+    }
     Build(node->b, R32_DEHL);
     InternalCall(o.set_32);
     out.stack_correction(-2);
@@ -128,6 +131,8 @@ bool Compiler::Case_Set32_MM(CNodePtr &node, AsmRegister reg) {
 
 bool Compiler::Case_Set32_AM(CNodePtr &node, AsmRegister reg) {
     if (node->a->a->compiler.alt.able) {
+        if (node->a->a->type == CNT_POP)
+            return false;
         Build(node->a->a, R16_DE);
         out.push_de();
         Build(node->b, R32_DEHL);

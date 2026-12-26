@@ -177,6 +177,9 @@ protected:
     bool Case_Set32_AM(CNodePtr &node, AsmRegister reg);
     bool Case_Set32_NM(CNodePtr &node, AsmRegister reg);
 
+    bool Case_Push(CNodePtr &node, AsmRegister reg);
+    bool Case_Pop(CNodePtr &node, AsmRegister reg);
+
     void OutSubSpN(size_t value);
     void OutAddSpN(AsmRegister save, size_t value);
     bool OutIncDec16(AsmRegister reg, CNodePtr &a, CNodePtr &b);

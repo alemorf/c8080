@@ -54,6 +54,10 @@ enum CNodeType {
     CNT_LOAD_FROM_REGISTER,  // The processor register in which the last argument to the function is passed
     CNT_STACK_ADDRESS,       // Address relative to the first stack variable of the function
     CNT_ARG_STACK_ADDRESS,   // Address relative to the first argument of the function
+
+    // Optimizer replaces COP_SET_ADD with
+    CNT_PUSH,
+    CNT_POP,
 };
 
 std::string ToString(CNodeType type);

@@ -83,6 +83,10 @@ std::string ToString(CNodeType type) {
             return "SAVE_TO_REGISTER";
         case CNT_LOAD_FROM_REGISTER:
             return "LOAD_FROM_REGISTER";
+        case CNT_PUSH:
+            return "PUSH";
+        case CNT_POP:
+            return "POP";
     }
     return "CNT_" + std::to_string(type);
 }

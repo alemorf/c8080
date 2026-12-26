@@ -17,6 +17,7 @@
 
 #include "index.h"
 #include "../../c/tools/cthrow.h"
+#include "../../c/tools/makecnode.h"
 
 namespace I8080 {
 
@@ -26,16 +27,35 @@ static bool SetOperators(CNodePtr &node, COperatorCode op) {
     if (node->a->type != CNT_MONO_OPERATOR || node->a->mono_operator_code != MOP_DEADDR)
         CThrow(node, "lvalue required as left operand of assignment");  // gcc
 
-    // TODO: Copy DEADDR(y) to the temp variable
+    if (node->a->a->IsConstNode()) {
+        // Replace
+        // SET_ADD(DEADDR(y), x)
+        // with
+        // SET(DEADDR(y), ADD(DEADDR(y), x))
+        node->b = CNODE({
+            CNT_OPERATOR,
+            a : CopyNode(node->a),
+            b : node->b,
+            ctype : node->a->ctype,
+            operator_code : op,
+            e : node->e
+        });
+        assert(node->type == CNT_OPERATOR);
+        node->operator_code = COP_SET;
+        return true;
+    }
 
     // Replace
-    // SELF_ADD(DEADDR(y), x)
+    // SET_ADD(DEADDR(y), x)
     // with
-    // SET(DEADDR(y), ADD(DEADDR(y), x))
-    node->b = CNODE(
-        {CNT_OPERATOR, a : CopyNode(node->a), b : node->b, ctype : node->a->ctype, operator_code : op, e : node->e});
-    assert(node->type == CNT_OPERATOR);
-    node->operator_code = COP_SET;
+    // SET(DEADDR(POP()), ADD(DEADDR(PUSH(y)), x))
+
+    node->operator_code = op;
+    node->a->a = CNODE({CNT_PUSH, a : node->a->a, ctype : node->a->a->ctype, e : node->e});
+    CNodePtr pop = CNODE({CNT_POP, ctype : node->a->a->ctype, e : node->e});
+    CNodePtr deaddr_pop = MakeCNodeDeaddr(pop);
+    node = CNODE({CNT_OPERATOR, a : deaddr_pop, b : node, ctype : node->ctype, operator_code : COP_SET, e : node->e});
+    swap(node->next_node, node->b->next_node);
     return true;
 }
 

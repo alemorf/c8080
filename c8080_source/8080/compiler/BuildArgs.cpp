@@ -97,15 +97,18 @@ void Compiler::BuildArgs2(const CNodePtr &node, AsmRegister reg, CNodePtr &a, CN
         assert(out.measure_regs == 0);
         out.measure_args_id = 0;
 
-        MeasureArgsBegin();
-        if (Case_Args2_MM(a, b, main, alt, can_swap ? BAM_ANY : BAM_A_MAIN))
-            MeasureArgsEnd(0x01);
-        MeasureArgsBegin();
-        if (Case_Args2_AM(a, b, main, alt, can_swap ? BAM_ANY : BAM_A_MAIN))
-            MeasureArgsEnd(0x02);
-        MeasureArgsBegin();
-        if (Case_Args2_MA(a, b, main, alt, can_swap ? BAM_ANY : BAM_A_MAIN))
-            MeasureArgsEnd(0x03);
+        if (a->type != CNT_POP) {
+            MeasureArgsBegin();
+            if (Case_Args2_MM(a, b, main, alt, can_swap ? BAM_ANY : BAM_A_MAIN))
+                MeasureArgsEnd(0x01);
+            MeasureArgsBegin();
+            if (Case_Args2_AM(a, b, main, alt, can_swap ? BAM_ANY : BAM_A_MAIN))
+                MeasureArgsEnd(0x02);
+            MeasureArgsBegin();
+            if (Case_Args2_MA(a, b, main, alt, can_swap ? BAM_ANY : BAM_A_MAIN))
+                MeasureArgsEnd(0x03);
+        }
+
         MeasureArgsBegin();
         if (Case_Args2_MM(b, a, main, alt, can_swap ? BAM_ANY : BAM_B_MAIN))
             MeasureArgsEnd(0x11);

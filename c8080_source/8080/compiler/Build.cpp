@@ -54,6 +54,13 @@ void Compiler::Build(CNodePtr &node, AsmRegister reg) {
         return;
 
     switch (node->type) {
+        case CNT_PUSH:
+            Build(node->a);
+            Measure(node, R16_HL, &Compiler::Case_Push);
+            return;
+        case CNT_POP:
+            Measure(node, R16_HL, &Compiler::Case_Pop);
+            return;
         case CNT_CONST_STRING:
         case CNT_CONST:
         case CNT_NUMBER:
@@ -301,6 +308,17 @@ bool Compiler::Case_Neg32(CNodePtr &node, AsmRegister reg) {
     assert(reg == R32_DEHL);
     Build(node->a, R32_DEHL);
     InternalCall(o.neg_32);
+    return true;
+}
+
+bool Compiler::Case_Push(CNodePtr &node, AsmRegister reg) {
+    Build(node->a, R16_HL);
+    out.push_hl();
+    return true;
+}
+
+bool Compiler::Case_Pop(CNodePtr &node, AsmRegister reg) {
+    out.pop_hl();
     return true;
 }
 
