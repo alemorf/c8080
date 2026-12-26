@@ -38,6 +38,8 @@ bool Compiler::Case_Operator32(CNodePtr &node, AsmRegister reg) {
         case COP_CMP_GE:
         case COP_CMP_E:
         case COP_CMP_NE:
+            InternalCall(node->a->ctype.IsUnsigned() ? o.sub_32 : o.cmp_i32);
+            break;
         case COP_SUB:
             InternalCall(o.sub_32);
             break;

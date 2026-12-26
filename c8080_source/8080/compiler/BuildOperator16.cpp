@@ -48,6 +48,7 @@ void Compiler::Alu16(CNodePtr &node) {
         case COP_CMP_G:
         case COP_CMP_LE:
         case COP_CMP_GE:
+            return InternalCall(node->a->ctype.IsUnsigned() ? o.sub_16 : o.cmp_i16);
         case COP_SUB:
             return InternalCall(o.sub_16);
         case COP_AND:

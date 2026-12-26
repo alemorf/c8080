@@ -297,6 +297,22 @@ void __o_sub_16() {
     }
 }
 
+// Example: int16_t hl, de; hl < de;
+// Input: hl, de
+// Output: hl
+
+void __o_cmp_i16() {
+    asm {
+        ld   a, l
+        sub  e
+        ld   a, h
+        sbc  d
+        rra
+        xor  d
+        xor  h
+    }
+}
+
 // Example: uint16_t hl, de; hl &= de;
 // Input: hl, de
 // Output: hl
@@ -662,6 +678,31 @@ void __o_sub_32() {
         sbc  d
         ld   d, a      ; de - result
         ld   hl, bc
+    }
+}
+
+// Example: int32_t dehl, stack; dehl < stack;
+// Input: dehl, dword in stack
+// Output: dehl
+
+void __o_cmp_i32() {
+    asm {
+        ld   bc, hl    ; bc = v1l
+        pop  hl        ; hl = ret, stack = v2l
+        ex   (sp), hl  ; hl = v2l, stack = ret
+        ld   a, l
+        sub  c
+        ld   a, h
+        sbc  b
+        pop  hl        ; hl = ret, stack = v2h
+        ex  (sp), hl   ; hl = v2h, stack = ret
+        ld   a, l
+        sbc  e
+        ld   a, h
+        sbc  d
+        rra
+        xor  h
+        xor  d
     }
 }
 

@@ -42,6 +42,7 @@ public:
     CVariablePtr neg_16;     // ~16
     CVariablePtr and_16;     // 16 & 16
     CVariablePtr sub_16;     // 16 - 16
+    CVariablePtr cmp_i16;    // 16 < 16
     CVariablePtr or_16;      // 16 | 16
     CVariablePtr xor_16;     // 16 ^ 16
     CVariablePtr shl_16;     // 16 << 16
@@ -61,6 +62,7 @@ public:
     CVariablePtr neg_32;      // ~32
     CVariablePtr add_32;      // 32 + 32
     CVariablePtr sub_32;      // 32 - 32
+    CVariablePtr cmp_i32;     // 32 < 32
     CVariablePtr or_32;       // 32 | 32
     CVariablePtr and_32;      // 32 & 32
     CVariablePtr xor_32;      // 32 ^ 32

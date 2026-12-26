@@ -764,6 +764,11 @@ CNodePtr CParserFile::ParseExpressionK() {
         if (mo == MOP_DEADDR && a->ctype.base_type == CBT_FUNCTION && a->ctype.pointers.size() == 1)
             return a;
 
+        // In C, the unary operators - and ~ promote the operand type to int.
+        // uint8_t x = 0xFF; uint16_t y = ~x; y == 0xFF00;
+        if ((mo == MOP_MINUS || mo == MOP_NEG) && a->ctype.Is8BitType())
+            a = Convert(CType{a->ctype.IsSigned() ? CBT_UNSIGNED_INT : CBT_INT}, a, programm.cmm);
+
         CNodePtr result = CNODE({CNT_MONO_OPERATOR, a : a, ctype : a->ctype, mono_operator_code : mo, e : e});
 
         switch (mo) {

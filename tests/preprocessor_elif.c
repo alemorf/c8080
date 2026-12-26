@@ -22,7 +22,7 @@ typedef signed long long __int64_t;
 #warning B2
 #elifdef A
 #warning B3
-#elifx defined(B)
+#elif defined(B)
 #warning B4
 #else
 #warning B5

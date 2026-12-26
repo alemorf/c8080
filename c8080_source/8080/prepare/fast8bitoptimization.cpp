@@ -46,8 +46,8 @@ bool PrepareFast8BitOptimization(Prepare &, CNodePtr &node) {
                 // Replace
                 // CNT_OPERATOR(
                 //   COP_CMP_*,
-                //   CNT_CONVERT(any, 8 bit value) or CNT_NUMBER(8 bit value),
-                //   CNT_CONVERT(any, 8 bit value) or CNT_NUMBER(8 bit value)
+                //   CNT_CONVERT(signed/unsigned, 8 bit value) or CNT_NUMBER(8 bit value),
+                //   CNT_CONVERT(signed/unsigned, 8 bit value) or CNT_NUMBER(8 bit value)
                 // )
                 // with
                 // CNT_OPERATOR(
@@ -59,8 +59,9 @@ bool PrepareFast8BitOptimization(Prepare &, CNodePtr &node) {
                 if (result) {
                     result &= CanConvertTo8Bit(node->b);  // Prevent: int8_t(-1) == int8_t(255)
                     if (result) {
-                        node->a = Convert(CTYPE_UNSIGNED_CHAR, node->a);  // The sign has no meaning on 8 bits
-                        node->b = Convert(CTYPE_UNSIGNED_CHAR, node->b);
+                        CType result_type = (result & IS8BITCONST_SIGNED) ? CTYPE_SIGNED_CHAR : CTYPE_UNSIGNED_CHAR;
+                        node->a = Convert(result_type, node->a);
+                        node->b = Convert(result_type, node->b);
                         return true;
                     }
                 }

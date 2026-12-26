@@ -23,6 +23,7 @@ namespace I8080 {
 void InternalFunctions::Init(CProgramm &p) {
     init = FindFunction(p, "__init");
     sub_16 = FindFunction(p, "__o_sub_16");
+    cmp_i16 = FindFunction(p, "__o_cmp_i16");
     mul_8 = FindFunction(p, "__o_mul_8");
     div_u8 = FindFunction(p, "__o_div_u8");
     div_i8 = FindFunction(p, "__o_div_i8");
@@ -45,6 +46,7 @@ void InternalFunctions::Init(CProgramm &p) {
     shr_i16 = FindFunction(p, "__o_shr_i16");
     add_32 = FindFunction(p, "__o_add_32");
     sub_32 = FindFunction(p, "__o_sub_32");
+    cmp_i32 = FindFunction(p, "__o_cmp_i32");
     minus_16 = FindFunction(p, "__o_minus_16");
     neg_16 = FindFunction(p, "__o_neg_16");
     call_hl = FindFunction(p, "__o_call_hl");
