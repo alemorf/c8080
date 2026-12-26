@@ -1,6 +1,6 @@
 /*
- * c8080 stdlib
- * Copyright (c) 2025 Aleksey Morozov aleksey.f.morozov@gmail.com aleksey.f.morozov@yandex.ru
+ * c8080 tests
+ * Copyright (c) 2026 Aleksey Morozov aleksey.f.morozov@gmail.com aleksey.f.morozov@yandex.ru
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,8 +25,9 @@
 #include <stdint.h>
 
 void hx(int x) {
-    putchar(x);
+    printf("%c\n", x);
 }
+
 void High(int x) {
     hx(x);
 }
@@ -79,5 +80,43 @@ int main(int, char **) {
 
     High('B');  // ASSERT:B
 
-    return 1;
+    uint16_t x, y;
+    x = 0;
+    y = 3 || x;
+    printf("%d\n", y);  // ASSERT:1
+    if (4 || x)
+        printf("OK\n");  // ASSERT:OK
+    else
+        printf("NOT OK\n");
+    y = x || 5;
+    printf("%d\n", y);  // ASSERT:1
+    if (x || 6)
+        printf("OK\n");  // ASSERT:OK
+    else
+        printf("NOT OK\n");
+
+    x = 7;
+    y = 0 && x;
+    printf("%d\n", y);  // ASSERT:0
+    if (0 && x)
+        printf("OK\n");  // ASSERT:NOT OK
+    else
+        printf("NOT OK\n");
+    y = 2 && x;
+    printf("%d\n", y);  // ASSERT:1
+    if (2 && x)
+        printf("OK\n");  // ASSERT:OK
+    else
+        printf("NOT OK\n");
+    y = x && 0;
+    printf("%d\n", y);  // ASSERT:0
+    if (x && 0)
+        printf("OK\n");  // ASSERT:NOT OK
+    else
+        printf("NOT OK\n");
+
+    static int array[3] = {1, 2, 3};
+    printf("%d %d %d\n", array[0], array[1], array[2]);  // ASSERT: 1 2 3
+
+    return 0;
 }

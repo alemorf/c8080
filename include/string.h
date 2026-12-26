@@ -28,6 +28,7 @@ void *__global memset(void *destination, uint8_t byte, size_t size) __link("stri
 void __global memswap(void *buffer1, void *buffer2, size_t size) __link("string_h/memswap.c");
 char *__global strchr(const char *string, char byte) __link("string_h/strchr.c");
 int8_t __global strcmp(const char *string1, const char *string2) __link("string_h/strcmp.c");
+int8_t __global strncmp(const char *string1, const char *string2, size_t size) __link("string_h/strncmp.c");
 char *__global strcpy(char *destination, const char *source) __link("string_h/strcpy.c");
 size_t __global strlen(const char *string) __link("string_h/strlen.c");
 char *__global strcat(char *destination, const char *source) __link("string_h/strcat.c");

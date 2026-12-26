@@ -73,6 +73,11 @@ bool PrepareRemoveUselessOperations(Prepare &p, CNodePtr &node) {
                     return DeleteNodeSaveType(node, 'a');
                 return false;
             case COP_LAND:
+                if (NodeIsNumber0(node->a)) {  // Replace false && X with false
+                    node->a->ctype = CType{CBT_BOOL};
+                    node->a->number.u = 0;
+                    return DeleteNodeSaveType(node, 'a');
+                }
                 if (NodeIsNumberNot0(node->b))  // Replace X && true with X
                     return DeleteNodeSaveType(node, 'a');
                 if (NodeIsNumberNot0(node->a))  // Replace true && X with X
@@ -80,9 +85,14 @@ bool PrepareRemoveUselessOperations(Prepare &p, CNodePtr &node) {
                 // TODO: false
                 return false;
             case COP_LOR:
-                if (NodeIsNumber0(node->b))  // Replace X || 0 with X
+                if (NodeIsNumberNot0(node->a)) {  // Replace true || X with true
+                    node->a->ctype = CType{CBT_BOOL};
+                    node->a->number.u = 1;
                     return DeleteNodeSaveType(node, 'a');
-                if (NodeIsNumber0(node->a))  // Replace 0 || X with X
+                }
+                if (NodeIsNumber0(node->b))  // Replace X || false with X
+                    return DeleteNodeSaveType(node, 'a');
+                if (NodeIsNumber0(node->a))  // Replace false || X with X
                     return DeleteNodeSaveType(node, 'b');
                 // TODO: true
                 return false;

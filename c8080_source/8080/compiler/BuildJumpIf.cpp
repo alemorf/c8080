@@ -22,6 +22,11 @@ namespace I8080 {
 
 void Compiler::BuildJumpIf(bool prepare, CNodePtr &node, bool jmp_if_true, AsmLabel *label) {
     switch (node->type) {
+        case CNT_NUMBER:
+            if (!prepare)
+                if (NodeIsNumber0(node) ^ jmp_if_true)
+                    out.jmp_label(label);
+            return;
         case CNT_MONO_OPERATOR:
             if (node->mono_operator_code == MOP_NOT) {
                 BuildJumpIf(prepare, node->a, !jmp_if_true, label);

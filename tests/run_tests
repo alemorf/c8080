@@ -7,7 +7,7 @@
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#     http://www.apache.org/licenses/LICENSE-2.0
+#     http://apache.org
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
@@ -18,51 +18,72 @@
 # Uses the tnylpo utility, which can be downloaded here:
 # git clone https://gitlab.com
 
-set -e
+set -euo pipefail
 
-check() {
-    local out="test.com"
-    local expected actual
-
-    expected=$(grep -oP '// ASSERT:\s*\K.*?(?=\s*$)' "$1" || true)
-
-    echo "Host test $1"
-
-    gcc -std=c2x -otmptest.host "$1"
-    actual=$(./tmptest.host | tr -d '\r')
-
-    echo "---"
-    if [ "$actual" != "$expected" ]; then
-        echo "Host test $1"
-        echo "--- Expected ---" >&2
-        echo "$expected" >&2
-        echo "--- Actual ---" >&2
-        echo "$actual" >&2
-        exit 1
-    fi
-
-    echo "8080 test $1"
-
-    ../c8080 -DARCH_CPM -otmptest.com "$1"
-    actual=$(tnylpo -b tmptest.com | tr -d '\r')
-
-    if [ "$actual" != "$expected" ]; then
-        echo "8080 test $1"
-        echo "--- Expected ---" >&2
-        echo "$expected" >&2
-        echo "--- Actual ---" >&2
-        echo "$actual" >&2
-        exit 1
-    fi
-
+cleanup() {
     rm -f tmptest.{asm,lst,com,host}
 }
+trap cleanup EXIT
 
-check 20261226.c
-check preprocessor_args.c
-check preprocessor_elif.c
-check preprocessor_else_else.c
-# BAD check preprocessor_stringify.c
+# Список временно отключённых тестов
+declare -A SKIP_TESTS=(
+    ["preprocessor_stringify.c"]=1
+)
+
+check() {
+    local file="$1"
+    local c8080_flags=""
+    local expected actual
+
+    cleanup
+
+    # Если имя файла оканчивается на -s.c (например, function_ptr-s.c), добавляем флаг -S
+    if [[ "$file" == *-s.c ]]; then
+        c8080_flags="-S"
+    fi
+
+    expected=$(grep -oP '// ASSERT:\s*\K.*?(?=\s*$)' "$file" || true)
+
+    echo "Host test $file"
+    gcc -std=c2x -otmptest.host "$file"
+    actual=$(timeout 5s ./tmptest.host | tr -d '\r')
+    if [ "$actual" != "$expected" ]; then
+        echo "--- Expected ---" >&2
+        printf '%s\n' "$expected" >&2
+        echo "--- Actual ---" >&2
+        printf '%s\n' "$actual" >&2
+        exit 1
+    fi
+
+    echo "8080 test $file $c8080_flags"
+    # shellcheck disable=SC2086
+    ../c8080 -DARCH_CPM $c8080_flags -otmptest.com "$file"
+    if [[ -z "$c8080_flags" ]]; then
+        actual=$(timeout 5s tnylpo -b tmptest.com | tr -d '\r')
+        if [ "$actual" != "$expected" ]; then
+            echo "--- Expected ---" >&2
+            printf '%s\n' "$expected" >&2
+            echo "--- Actual ---" >&2
+            printf '%s\n' "$actual" >&2
+            exit 1
+        fi
+    fi
+}
+
+if [ $# -gt 0 ]; then
+    for f in "$@"; do
+        check "$f"
+    done
+else
+    for f in *.c; do
+        [ -e "$f" ] || continue
+        if [[ -n "${SKIP_TESTS[$f]:-}" ]]; then
+            echo "Skipping $f"
+            continue
+        fi
+        check "$f"
+    done
+fi
 
 echo "ALL TESTS DONE"
 
