@@ -73,13 +73,13 @@ void Compiler::BuildJumpIf(bool prepare, CNodePtr &node, bool jmp_if_true, AsmLa
                             out.jnz_label(label);
                             break;
                         case COP_CMP_L:
-                            if (node->a->ctype.IsUnsigned())
+                            if (node->a->ctype.Is8BitType() || node->a->ctype.IsUnsigned())
                                 out.jc_label(label);
                             else
                                 out.jm_label(label);
                             break;
                         case COP_CMP_GE:
-                            if (node->a->ctype.IsUnsigned())
+                            if (node->a->ctype.Is8BitType() || node->a->ctype.IsUnsigned())
                                 out.jnc_label(label);
                             else
                                 out.jp_label(label);

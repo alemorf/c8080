@@ -35,6 +35,7 @@ public:
     CVariablePtr div_i8;  // 8 / 8 (signed)
     CVariablePtr mod_u8;  // 8 % 8
     CVariablePtr mod_i8;  // 8 % 8 (signed)
+    CVariablePtr cmp_i8;  // 8 < 8 (signed)
 
     // 16 bit
     CVariablePtr i8_to_i16;  // (uint16_t)8

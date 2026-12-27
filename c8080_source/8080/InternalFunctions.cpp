@@ -32,6 +32,7 @@ void InternalFunctions::Init(CProgramm &p) {
     shl_8 = FindFunction(p, "__o_shl_8");
     shr_u8 = FindFunction(p, "__o_shr_u8");
     shr_i8 = FindFunction(p, "__o_shr_i8");
+    cmp_i8 = FindFunction(p, "__o_cmp_i8");
     and_16 = FindFunction(p, "__o_and_16");
     or_16 = FindFunction(p, "__o_or_16");
     xor_16 = FindFunction(p, "__o_xor_16");

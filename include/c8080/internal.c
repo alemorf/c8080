@@ -239,6 +239,22 @@ void __o_mod_i8() {
     }
 }
 
+// Example: int8_t a, d; a < d;
+// Input: a, d
+// Output: flag c, flag z
+
+void __o_cmp_i8() {
+    asm {
+        xor  80h
+        ld   e, a
+        ld   a, d
+        xor  80h
+        ld   d, a
+        ld   a, e
+        cp   d
+    }
+}
+
 // Example: int8_t a; int16_t hl = a;
 // Input: a
 // Output: hl
@@ -299,7 +315,7 @@ void __o_sub_16() {
 
 // Example: int16_t hl, de; hl < de;
 // Input: hl, de
-// Output: hl
+// Output: flag_c
 
 void __o_cmp_i16() {
     asm {
@@ -683,7 +699,7 @@ void __o_sub_32() {
 
 // Example: int32_t dehl, stack; dehl < stack;
 // Input: dehl, dword in stack
-// Output: dehl
+// Output: flag_c
 
 void __o_cmp_i32() {
     asm {

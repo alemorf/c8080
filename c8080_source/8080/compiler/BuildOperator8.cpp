@@ -22,7 +22,7 @@ namespace I8080 {
 static const enum AsmAlu ALU_NONE = ALU_SBC;
 
 void Compiler::BuildOperator8(CNodePtr &node) {
-    node->compiler.alu = OperatorCodeToAlu(node->operator_code);
+    node->compiler.alu = OperatorCodeToAlu(node->operator_code, node->a->ctype.IsUnsigned());
     node->compiler.rearrange = IsArgumentsRearrangeAllowed(node->operator_code);
 
     // First priority
@@ -43,12 +43,14 @@ void Compiler::BuildOperator8(CNodePtr &node) {
     }
 }
 
-AsmAlu Compiler::OperatorCodeToAlu(COperatorCode code) {
+AsmAlu Compiler::OperatorCodeToAlu(COperatorCode code, bool unsigned_type) {
     switch (code) {
         case COP_CMP_L:
         case COP_CMP_G:
         case COP_CMP_LE:
         case COP_CMP_GE:
+            if (!unsigned_type)
+                return ALU_NONE;
         case COP_CMP_E:
         case COP_CMP_NE:
             return ALU_CMP;
@@ -76,6 +78,8 @@ void Compiler::Alu8D(CNodePtr &node) {
         case COP_CMP_G:
         case COP_CMP_LE:
         case COP_CMP_GE:
+            if (!node->a->ctype.IsUnsigned())
+                return InternalCall(o.cmp_i8);
         case COP_CMP_E:
         case COP_CMP_NE:
         case COP_ADD:

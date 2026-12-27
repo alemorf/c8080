@@ -30,5 +30,8 @@ int main(int, char **) {
     r = -s / 2;
     printf("%d\n", r);  // ASSERT: -2
 
+    int8_t a = 100, b = -100;
+    printf("%d", a > b);  // ASSERT: 1
+
     return 0;
 }

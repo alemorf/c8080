@@ -154,7 +154,7 @@ protected:
     bool Case_Mul8_MC(CNodePtr &node, AsmRegister reg);
     bool Case_Shl8_MC(CNodePtr &node, AsmRegister reg);
     bool Case_Shr8_MC(CNodePtr &node, AsmRegister reg);
-    AsmAlu OperatorCodeToAlu(COperatorCode code);
+    AsmAlu OperatorCodeToAlu(COperatorCode code, bool unsigned_type);
     void Alu8D(CNodePtr &node);
 
     void BuildOperator16(CNodePtr &node);
