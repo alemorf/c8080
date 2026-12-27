@@ -30,7 +30,7 @@ build.debug/%.o: %.cpp
 	mkdir -p $(dir $@)
 	g++ -g -O0 -MD -Wall -Wno-switch --std=c++17 -c -o $@ $<
 
--include $(OBJ_FILES:.o=.d)
+-include $(DBG_FILES:.o=.d)
 
 ../c8080: ${OBJ_FILES}
 	g++ -s -O2 -Wall -Wno-switch $(STATIC) --std=c++17 -o $@ $^
