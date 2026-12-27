@@ -21,7 +21,7 @@ private:
     void ParsePointerFlags(CPointer &addr);
     void ParseFunctionTypeArgs(CErrorPosition &e, CType &return_type, std::vector<CPointer> *function_pointer,
                                CType &out_type);
-    CNodePtr ParseInitBlock(CType &type, bool can_change_size);
+    CNodePtr ParseInitBlock(CType &type, bool can_change_size, bool multidim_array = false);
     CNodePtr ParseAsm(CErrorPosition &e);
     CNodePtr ParseFunctionBody();
     CNodePtr ParseFunctionBody2();

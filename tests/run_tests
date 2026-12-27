@@ -51,7 +51,7 @@ check() {
     fi
 
     echo "8080 test $file $c8080_flags"
-    ../c8080 -DARCH_CPM $c8080_flags -otmptest.com "$file"
+    ../c8080.debug -DARCH_CPM $c8080_flags -otmptest.com "$file"
     if [[ -z "$c8080_flags" ]]; then
         actual=$(timeout 5s tnylpo -b tmptest.com | tr -d '\r')
         if [ "$actual" != "$expected" ]; then

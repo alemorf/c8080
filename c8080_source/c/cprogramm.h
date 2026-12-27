@@ -44,6 +44,10 @@ public:
     std::string last_error;
     CVariableMode default_variables_mode = CVM_GLOBAL;
 
+    // stdlib
+    CVariablePtr memcpy;
+    CVariablePtr memset;
+
     CProgramm8080 c;
 
     CVariablePtr FindVariable(CString name);
@@ -51,6 +55,7 @@ public:
     CConstStringPtr RegisterConstString(CString text);
     void Error(const CErrorPosition &e, CString text, const char *type = "error");
     void Note(const CErrorPosition &e, CString text);
+    void FindStdlibFunctions();
 
     void AddOutputName(CString name) {
         output_names.insert(name);
@@ -67,4 +72,7 @@ public:
     CVariableMode GetVariableMode(CType &t) const {
         return t.variables_mode == CVM_NOT_SET ? default_variables_mode : t.variables_mode;
     }
+
+protected:
+    CVariablePtr FindStdlibFunction(const char *name);
 };

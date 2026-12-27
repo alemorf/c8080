@@ -1374,7 +1374,7 @@ CNodePtr CParserFile::ParseFunctionBody2() {
     return node;
 }
 
-CNodePtr CParserFile::ParseInitBlock(CType &type, bool can_change_size) {
+CNodePtr CParserFile::ParseInitBlock(CType &type, bool can_change_size, bool multidim_array) {
     if (!type.pointers.empty() && type.pointers.back().is_array) {
         // List
         if (l.IfToken("{")) {
@@ -1385,7 +1385,7 @@ CNodePtr CParserFile::ParseInitBlock(CType &type, bool can_change_size) {
             for (;;) {
                 if (l.IfToken("}"))
                     break;
-                CNodePtr i = ParseInitBlock(element_type, false);
+                CNodePtr i = ParseInitBlock(element_type, false, true);
                 if (i) {
                     init.PushBack(i);
                     items_count++;
@@ -1397,6 +1397,21 @@ CNodePtr CParserFile::ParseInitBlock(CType &type, bool can_change_size) {
             }
             if (can_change_size && type.pointers.back().is_array && type.pointers.back().array_size == 0)
                 type.pointers.back().array_size = items_count;
+
+            // A temporary hack for multidimensional arrays. TODO: Need to add an array index to CNode.
+            if (multidim_array && items_count < type.pointers.back().array_size) {
+                size_t count = type.pointers.back().array_size - items_count;
+                CType padding_type{element_type.base_type};
+                for (size_t i = element_type.pointers.size(); i != 0; i--) {
+                    if (!element_type.pointers[i - 1].is_array) {
+                        padding_type = CType{CBT_VOID, pointers : {CPointer()}};
+                        break;
+                    }
+                    count *= element_type.pointers[i - 1].array_size;
+                }
+                for (size_t i = 0; i < count; i++)
+                    init.PushBack(CNODE({CNT_NUMBER, ctype : padding_type, e : CErrorPosition(l)}));
+            }
 
             if (items_count > type.pointers.back().array_size && init.last != nullptr)
                 programm.Error(init.last->e, "excess elements in array initializer");  // gcc

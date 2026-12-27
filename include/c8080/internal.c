@@ -1252,3 +1252,27 @@ memcpy_2:
         ld   hl, (__a_1_memcpy) ; return destination
     }
 }
+
+void *__global memset(void *, uint8_t, size_t) {
+    asm {
+__a_3_memset=0
+        ex   hl, de             ; de = size
+__a_1_memset=$+1
+        ld   hl, 0              ; hl = destination
+        inc  d                  ; enter loop
+        xor  a
+        or   e
+__a_2_memset=$+1
+        ld   a, 0
+        jp   z, memset_2
+memset_1:
+        ld   (hl), a
+        inc  hl
+        dec  e                  ; end loop
+        jp   nz, memset_1
+memset_2:
+        dec  d
+        jp   nz, memset_1
+        ld   hl, (__a_1_memset) ; return destination
+    }
+}

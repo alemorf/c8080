@@ -25,6 +25,7 @@ namespace I8080 {
 
 void Compiler::Compile(CParser &c, OutputFormat output_format, CString output_file_bin, CString asm_file_name) {
     o.Init(p);  // Find internal functions
+    p.FindStdlibFunctions();
 
     out.AddToCompileQueue(o.init);
 

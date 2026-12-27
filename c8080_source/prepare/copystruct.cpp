@@ -27,19 +27,11 @@
 
 bool PrepareCopyStruct(Prepare &p, CNodePtr &node) {
     if (node->type == CNT_OPERATOR && node->operator_code == COP_SET && node->a->ctype.pointers.empty() &&
-        node->a->ctype.base_type == CBT_STRUCT) {
-        if (!p.memcpy) {
-            p.memcpy = p.programm.FindVariable("memcpy");
-            if (!p.memcpy) {
-                p.programm.Error(node->e, "mandatory function memcpy is not found");
-                return false;
-            }
-        }
-
+        node->a->ctype.base_type == CBT_STRUCT && p.programm.memcpy) {
         const size_t item_sizeof = node->a->ctype.SizeOf(node->a->e);
 
         node->type = CNT_FUNCTION_CALL;
-        node->variable = p.memcpy;
+        node->variable = p.programm.memcpy;
         node->a = MakeCNodeAddr(node->a);
         node->ctype = node->a->ctype;
         node->b = MakeCNodeAddr(node->b);

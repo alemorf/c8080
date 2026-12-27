@@ -72,3 +72,15 @@ void CProgramm::Error(const CErrorPosition &e, CString text, const char *type) {
 void CProgramm::Note(const CErrorPosition &e, CString text) {
     Error(e, text, "note");
 }
+
+CVariablePtr CProgramm::FindStdlibFunction(const char *name) {
+    CVariablePtr f = FindVariable(name);
+    if (!f)
+        Error(CErrorPosition(), std::string("mandatory function ") + name + " is not found");
+    return f;
+}
+
+void CProgramm::FindStdlibFunctions() {
+    memcpy = FindStdlibFunction("memcpy");
+    memset = FindStdlibFunction("memset");
+}

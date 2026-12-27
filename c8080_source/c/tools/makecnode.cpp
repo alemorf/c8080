@@ -32,6 +32,13 @@ CNodePtr MakeCNodeDeaddr(CNodePtr a) {
     return a;
 }
 
+CNodePtr MakeCNodeDeaddr2(CNodePtr a) {
+    CNodePtr r = MakeCNodeDeaddr(a);
+    assert(!r->ctype.pointers.empty());
+    r->ctype.pointers.pop_back();
+    return r;
+}
+
 CNodePtr MakeCNodeNumberSizeT(uint64_t number, CErrorPosition &e) {
     CNodePtr node = CNODE({CNT_NUMBER, e : e});
     node->ctype.base_type = CBT_SIZE;

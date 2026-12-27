@@ -24,7 +24,7 @@
 int8_t __global memcmp(const void *buffer1, const void *buffer2, size_t size) __link("string_h/memcmp.c");
 void *__global memcpy(void *destination, const void *source, size_t size); /* internal.c */
 void *__global memmove(void *destination, const void *source, size_t size) __link("string_h/memmove.c");
-void *__global memset(void *destination, uint8_t byte, size_t size) __link("string_h/memset.c");
+void *__global memset(void *destination, uint8_t byte, size_t size); /* internal.c */
 void __global memswap(void *buffer1, void *buffer2, size_t size) __link("string_h/memswap.c");
 char *__global strchr(const char *string, char byte) __link("string_h/strchr.c");
 int8_t __global strcmp(const char *string1, const char *string2) __link("string_h/strcmp.c");
