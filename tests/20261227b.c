@@ -52,5 +52,12 @@ int main(int, char **) {
     for (int a[2] = {1, 2}; a[0] < 2; a[0]++)
         printf("%u %u\n", a[0], a[1]);  // ASSERT: 1 2
 
+    long a32 = 5, b32 = 7;
+    printf("%d\n", a32 == b32);  // ASSERT: 0
+    printf("%d\n", a32 < b32);   // ASSERT: 1
+    printf("%d\n", a32 <= b32);  // ASSERT: 1
+    printf("%d\n", a32 > b32);   // ASSERT: 0
+    printf("%d\n", a32 >= b32);  // ASSERT: 0
+
     return 0;
 }

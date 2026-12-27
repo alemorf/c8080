@@ -837,6 +837,9 @@ void __o_xor_32() {
         xor  h
         ld   d, a      ; de - result
         ld   hl, bc
+        or  e          ; flag_z
+        or  h
+        or  l
     }
 }
 
