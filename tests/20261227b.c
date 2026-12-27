@@ -25,5 +25,10 @@ int main(int, char **) {
     d[i + 1] -= k + i;
     printf("%u\n", d[2]);  // ASSERT: 97
 
+    int8_t s = 5;
+    int r;
+    r = -s / 2;
+    printf("%d\n", r);  // ASSERT: -2
+
     return 0;
 }
