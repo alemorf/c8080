@@ -18,6 +18,12 @@
 #include <stdio.h>
 #include <stdint.h>
 
+unsigned f_count = 0;
+
+static unsigned f() {
+    return f_count++;
+}
+
 int main(int, char **) {
     uint8_t d[3];
     int i = 1, k = 2;
@@ -31,7 +37,17 @@ int main(int, char **) {
     printf("%d\n", r);  // ASSERT: -2
 
     int8_t a = 100, b = -100;
-    printf("%d", a > b);  // ASSERT: 1
+    printf("%d\n", a > b);  // ASSERT: 1
+
+    uint8_t array[] = {1, 6};
+    f_count = 0;
+    array[f()]++;
+    printf("%u %u %u\n", array[0], array[1], f_count);  // ASSERT: 2 6 1
+
+    uint16_t array16[] = {10, 60};
+    f_count = 0;
+    array16[f()]++;
+    printf("%u %u %u\n", array16[0], array16[1], f_count);  // ASSERT: 11 60 1
 
     return 0;
 }

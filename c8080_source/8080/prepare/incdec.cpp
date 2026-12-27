@@ -35,14 +35,23 @@ static inline void IncDec(CNodePtr &node) {
     // Replace
     // INC(DEADDR(y))
     // with
-    // SET(DEADDR(y), ADD(DEADDR(y), item_size))
+    // SET(DEADDR(POP(y)), ADD(DEADDR(PUSH(y)), item_size)))
 
-    CNodePtr a = CopyNode(node->a);
-    node->b = CNODE({CNT_OPERATOR, a : a, b : number, ctype : a->ctype, operator_code : op, e : node->e});
+    CNodePtr y = node->a->a;
+
+    node->a = MakeCNodeDeaddr2(CNODE({CNT_POP, ctype : y->ctype, e : y->e}));
+
+    node->b = CNODE({
+        CNT_OPERATOR,
+        a : MakeCNodeDeaddr2(CNODE({CNT_PUSH, a : y, ctype : y->ctype, e : y->e})),
+        b : number,
+        ctype : node->a->ctype,
+        operator_code : op,
+        e : node->e
+    });
+
     node->type = CNT_OPERATOR;
     node->operator_code = COP_SET;
-
-    // TODO: Copy DEADDR(y) to the temp variable
 
     if (node->mono_operator_code == MOP_POST_INC || node->mono_operator_code == MOP_POST_DEC) {
         const auto back_op = inc ? COP_SUB : COP_ADD;
