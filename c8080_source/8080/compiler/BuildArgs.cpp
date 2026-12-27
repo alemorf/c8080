@@ -27,8 +27,11 @@ enum BuildArgsMode {
     BAM_B_MAIN,
 };
 
-bool Compiler::Case_Args2_MM(CNodePtr &a, CNodePtr &b, AsmRegister main, AsmRegister alt, unsigned bam) {
+bool Compiler::Case_Args2_MM(CNodePtr &a, CNodePtr &b, AsmRegister main, AsmRegister alt, unsigned bam,
+                             bool no_b_stack) {
     if (bam == BAM_A_MAIN && main == R8_A) {
+        if (no_b_stack)
+            return false;
         Build(a, R8_A);
         out.push_reg(R16_AF);
         Build(b, R8_A);
@@ -40,17 +43,21 @@ bool Compiler::Case_Args2_MM(CNodePtr &a, CNodePtr &b, AsmRegister main, AsmRegi
     Build(a, main);
     PushMainPopDe sr(out, main, b->compiler.Get(main));  // or LD D, A or EX HL, DE
     Build(b, main);
+    bool cancel = (sr.enabled && no_b_stack);
     sr.PopDe();
     if (bam == BAM_A_MAIN)
         out.ex_hl_de();
-    return true;
+    return !cancel;
 }
 
-bool Compiler::Case_Args2_MA(CNodePtr &a, CNodePtr &b, AsmRegister main, AsmRegister alt, unsigned bam) {
+bool Compiler::Case_Args2_MA(CNodePtr &a, CNodePtr &b, AsmRegister main, AsmRegister alt, unsigned bam,
+                             bool no_b_stack) {
     if (!b->compiler.alt.able)
         return false;
 
     if (bam == BAM_B_MAIN && main == R8_A) {
+        if (no_b_stack)
+            return false;
         Build(a, R8_A);
         out.push_reg(R16_AF);
         Build(b, R8_D);
@@ -62,17 +69,21 @@ bool Compiler::Case_Args2_MA(CNodePtr &a, CNodePtr &b, AsmRegister main, AsmRegi
     Build(a, main);
     SaveReg sr(out, b->compiler.alt, main);
     Build(b, alt);
+    bool cancel = (sr.enabled && no_b_stack);
     sr.Pop();
     if (bam == BAM_B_MAIN)
         out.ex_hl_de();
-    return true;
+    return !cancel;
 }
 
-bool Compiler::Case_Args2_AM(CNodePtr &a, CNodePtr &b, AsmRegister main, AsmRegister alt, unsigned bam) {
+bool Compiler::Case_Args2_AM(CNodePtr &a, CNodePtr &b, AsmRegister main, AsmRegister alt, unsigned bam,
+                             bool no_b_stack) {
     if (!a->compiler.alt.able)
         return false;
 
     if (bam == BAM_A_MAIN && main == R8_A) {
+        if (no_b_stack)
+            return false;
         Build(a, R8_D);
         out.push_reg(R16_DE);
         Build(b, R8_A);
@@ -84,10 +95,11 @@ bool Compiler::Case_Args2_AM(CNodePtr &a, CNodePtr &b, AsmRegister main, AsmRegi
     Build(a, alt);
     SaveReg sr(out, b->compiler.main, alt);
     Build(b, main);
+    bool cancel = (sr.enabled && no_b_stack);
     sr.Pop();
     if (bam == BAM_A_MAIN)
         out.ex_hl_de();
-    return true;
+    return !cancel;
 }
 
 void Compiler::BuildArgs2(const CNodePtr &node, AsmRegister reg, CNodePtr &a, CNodePtr &b, AsmRegister main,
@@ -97,7 +109,9 @@ void Compiler::BuildArgs2(const CNodePtr &node, AsmRegister reg, CNodePtr &a, CN
         assert(out.measure_regs == 0);
         out.measure_args_id = 0;
 
-        if (a->type != CNT_POP) {
+        // CNT_POP can only appear in node->a.
+        // Evaluate node->b first, as it contains the matching CNT_PUSH.
+        if (!a->IsPop()) {
             MeasureArgsBegin();
             if (Case_Args2_MM(a, b, main, alt, can_swap ? BAM_ANY : BAM_A_MAIN))
                 MeasureArgsEnd(0x01);
@@ -109,14 +123,17 @@ void Compiler::BuildArgs2(const CNodePtr &node, AsmRegister reg, CNodePtr &a, CN
                 MeasureArgsEnd(0x03);
         }
 
+        // CNT_PUSH can only appear in node->a.
+        // Do not wrap its evaluation in push/pop, as it leaves a value on the stack itself.
+        bool a_is_push = a->IsPush();
         MeasureArgsBegin();
-        if (Case_Args2_MM(b, a, main, alt, can_swap ? BAM_ANY : BAM_B_MAIN))
+        if (Case_Args2_MM(b, a, main, alt, can_swap ? BAM_ANY : BAM_B_MAIN, a_is_push))
             MeasureArgsEnd(0x11);
         MeasureArgsBegin();
-        if (Case_Args2_AM(b, a, main, alt, can_swap ? BAM_ANY : BAM_B_MAIN))
+        if (Case_Args2_AM(b, a, main, alt, can_swap ? BAM_ANY : BAM_B_MAIN, a_is_push))
             MeasureArgsEnd(0x12);
         MeasureArgsBegin();
-        if (Case_Args2_MA(b, a, main, alt, can_swap ? BAM_ANY : BAM_B_MAIN))
+        if (Case_Args2_MA(b, a, main, alt, can_swap ? BAM_ANY : BAM_B_MAIN, a_is_push))
             MeasureArgsEnd(0x13);
 
         assert(out.measure_args_id != 0);

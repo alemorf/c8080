@@ -51,9 +51,12 @@ protected:
 
     void BuildArgs2(const CNodePtr &node, AsmRegister reg, CNodePtr &a, CNodePtr &b, AsmRegister main, AsmRegister alt,
                     bool can_swap);
-    bool Case_Args2_MM(CNodePtr &a, CNodePtr &b, AsmRegister main, AsmRegister alt, unsigned bam);
-    bool Case_Args2_MA(CNodePtr &a, CNodePtr &b, AsmRegister main, AsmRegister alt, unsigned bam);
-    bool Case_Args2_AM(CNodePtr &a, CNodePtr &b, AsmRegister main, AsmRegister alt, unsigned bam);
+    bool Case_Args2_MM(CNodePtr &a, CNodePtr &b, AsmRegister main, AsmRegister alt, unsigned bam,
+                       bool no_b_stack = false);
+    bool Case_Args2_MA(CNodePtr &a, CNodePtr &b, AsmRegister main, AsmRegister alt, unsigned bam,
+                       bool no_b_stack = false);
+    bool Case_Args2_AM(CNodePtr &a, CNodePtr &b, AsmRegister main, AsmRegister alt, unsigned bam,
+                       bool no_b_stack = false);
 
     void Build(CNodePtr &node, AsmRegister reg = REG_PREPARE);
 
@@ -75,7 +78,7 @@ protected:
     void MakeCallTreeEnd();
 
     bool BuildDouble(CNodePtr &node, AsmRegister reg, CNodePtr &a, AsmRegister a_reg, CNodePtr &b, AsmRegister b_reg);
-    void Case_Double(CNodePtr &a, AsmRegister a_reg, CNodePtr &b, AsmRegister br, CBuildCase &bc);
+    bool Case_Double(CNodePtr &a, AsmRegister a_reg, CNodePtr &b, AsmRegister br, CBuildCase &bc);
 
     void BuildOperator32(CNodePtr &node);
     bool Case_Operator32(CNodePtr &node, AsmRegister reg);

@@ -33,15 +33,20 @@ bool Compiler::BuildDouble(CNodePtr &node, AsmRegister reg, CNodePtr &a, AsmRegi
         assert(out.measure_regs == 0);
         out.measure_args_id = 0;
 
-        if (a->type != CNT_POP) {
+        // CNT_POP can only appear in node->a.
+        // Evaluate node->b first, as it contains the matching CNT_PUSH.
+        if (!a->IsPop()) {
             MeasureArgsBegin();
             Case_Double(a, a_reg, b, b_reg, b_case);
             MeasureArgsEnd(1);
         }
 
+        // CNT_PUSH can only appear in node->a.
+        // Do not wrap its evaluation in push/pop, as it leaves a value on the stack itself.
         MeasureArgsBegin();
-        Case_Double(b, b_reg, a, a_reg, a_case);
-        MeasureArgsEnd(2);
+        bool stack_used = Case_Double(b, b_reg, a, a_reg, a_case);
+        if (!(stack_used && a->IsPush()))
+            MeasureArgsEnd(2);
 
         out.measure_metric = out.measure_args_metric;
         out.measure_regs = out.measure_args_regs;
@@ -55,9 +60,10 @@ bool Compiler::BuildDouble(CNodePtr &node, AsmRegister reg, CNodePtr &a, AsmRegi
         case 1:
             Case_Double(a, a_reg, b, b_reg, b_case);
             break;
-        case 2:
+        case 2: {
             Case_Double(b, b_reg, a, a_reg, a_case);
             break;
+        }
         default:
             C_ERROR_INTERNAL(node, __PRETTY_FUNCTION__);
     }
@@ -65,11 +71,13 @@ bool Compiler::BuildDouble(CNodePtr &node, AsmRegister reg, CNodePtr &a, AsmRegi
     return true;
 }
 
-void Compiler::Case_Double(CNodePtr &a, AsmRegister a_reg, CNodePtr &b, AsmRegister b_reg, CBuildCase &b_case) {
+bool Compiler::Case_Double(CNodePtr &a, AsmRegister a_reg, CNodePtr &b, AsmRegister b_reg, CBuildCase &b_case) {
     Build(a, a_reg);
     SaveReg sr(out, b_case, a_reg);
     Build(b, b_reg);
+    const bool stack_used = sr.enabled;
     sr.Pop();
+    return stack_used;
 }
 
 }  // namespace I8080

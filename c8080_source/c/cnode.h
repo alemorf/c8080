@@ -69,6 +69,15 @@ struct CNode {
         return type == CNT_MONO_OPERATOR && mono_operator_code == MOP_DEADDR;
     }
 
+    bool IsPop() const {
+        return type == CNT_POP || (type == CNT_MONO_OPERATOR && mono_operator_code == MOP_DEADDR && a->type == CNT_POP);
+    }
+
+    bool IsPush() const {
+        return type == CNT_PUSH ||
+               (type == CNT_MONO_OPERATOR && mono_operator_code == MOP_DEADDR && a->type == CNT_PUSH);
+    }
+
     bool IsJumpNode();
 };
 
