@@ -100,8 +100,8 @@ void Compiler::CompileCommand(CNodePtr &node) {
                 out.label(node->compiler.label);
             break;
         case CNT_FOR: {
-            if (node->a)
-                CompileCommand(node->a);
+            for (CNodePtr j = node->a; j != nullptr; j = j->next_node)
+                CompileCommand(j);
             const auto saved_continue_label = continue_label;
             const auto saved_break_label = break_label;
             const auto start_label = out.AllocLabel();

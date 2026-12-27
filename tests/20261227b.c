@@ -49,5 +49,8 @@ int main(int, char **) {
     array16[f()]++;
     printf("%u %u %u\n", array16[0], array16[1], f_count);  // ASSERT: 11 60 1
 
+    for (int a[2] = {1, 2}; a[0] < 2; a[0]++)
+        printf("%u %u\n", a[0], a[1]);  // ASSERT: 1 2
+
     return 0;
 }
