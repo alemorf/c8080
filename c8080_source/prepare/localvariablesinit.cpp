@@ -36,19 +36,11 @@ static CNodePtr MakePointerToArrayItem(const CVariablePtr &variable, uint64_t of
     });
 }
 
-static size_t GetCountWoZeroTail(CNodePtr node) {
-    size_t count = 0;
-    for (size_t i = 0; node; node = node->next_node, i++)
-        if (!NodeIsNumber0(node))
-            count = i + 1;
-    return count;
-}
-
-static uint64_t SizeOfArrayElement(const CType &type, const CErrorPosition &e) {
+static bool IsPointerBased(const CType &type) {
     for (size_t i = type.pointers.size(); i > 0; i--)
         if (!type.pointers[i - 1].is_array)
-            return C_SIZEOF_POINTER;
-    return type.SizeOfBase(e);
+            return true;
+    return false;
 }
 
 // C parser stores local arrays as CNT_DECLARE_VARIABLE.
@@ -70,62 +62,73 @@ static bool PrepareLocalArrayInit(Prepare &p, CNodePtr &node) {
     CNodePtr saved_next_node;
     std::swap(saved_next_node, dest->next_node);
 
-    const size_t item_size = SizeOfArrayElement(node->ctype, e);
+    uint64_t string_size = 0, item_size = 0;
+    if (IsPointerBased(node->ctype)) {
+        item_size = C_SIZEOF_POINTER;
+    } else {
+        item_size = node->ctype.SizeOfBase(node->e);
+        if (!node->ctype.pointers.empty() && node->ctype.pointers[0].is_array && node->ctype.pointers[0].array_size &&
+            item_size == 1)
+            string_size = node->ctype.pointers[0].array_size;
+    }
+
     const size_t total_size = node->ctype.SizeOf(e);
     assert(total_size);  // Иначе останется CNT_DECLARE_VARIABLE. Но массив нулевого размера с инициализацией не бывает.
 
     uint64_t offset = 0;
 
-    if (src->type == CNT_IMMEDIATE_STRING && !src->next_node) {
-        if (p.programm.memcpy) {
-            size_t size = std::min(total_size, src->const_string->text.size() + 1);
-            src->type = CNT_CONST_STRING;
-            dest->type = CNT_FUNCTION_CALL;
-            dest->variable = p.programm.memcpy;
-            if (!dest->variable->function_arguments.empty())
-                dest->ctype = dest->variable->function_arguments[0]->type;
-            dest->a = MakePointerToArrayItem(variable, offset, e);
-            dest->a->next_node = src;
-            dest->a->next_node->next_node = MakeCNodeNumberSizeT(size, node->e);
-            offset += size;
-        }
-    } else {
-        // TODO: Сделать константный массив и копировать из него
+    // TODO: Написать оптимизатор заменяющий вызов memset на более короткий код. Если осталось 2 байта, то
+    // использовать var = 0.
 
-        size_t i, count = GetCountWoZeroTail(src);
-        for (i = 0; i < count; i++) {
-            if (offset > 0) {
-                dest->next_node = CNODE({e : e});
-                dest = dest->next_node;
+    // TODO: Возможно не нужно вызывать memset
+
+    // TODO: Сделать константный массив и копировать из него
+
+    dest->type = CNT_FUNCTION_CALL;
+    dest->variable = p.programm.memset;
+    if (!dest->variable->function_arguments.empty())
+        dest->ctype = dest->variable->function_arguments[0]->type;
+    dest->a = MakePointerToArrayItem(variable, 0, e);
+    dest->a->next_node = MakeCNodeNumberSizeT(0, e);
+    dest->a->next_node->next_node = MakeCNodeNumberSizeT(total_size, e);
+
+    while (src) {
+        CNodePtr src_next = src->next_node;
+        src->next_node = nullptr;
+
+        if (src->type == CNT_IMMEDIATE_STRING && string_size != 0) {
+            uint64_t size = std::min(string_size, (uint64_t)src->const_string->text.size());
+            if (size > 0) {
+                src->type = CNT_CONST_STRING;
+                if (node->type != CNT_DECLARE_VARIABLE) {
+                    dest->next_node = CNODE({e : e});
+                    dest = dest->next_node;
+                }
+                dest->type = CNT_FUNCTION_CALL;
+                dest->variable = p.programm.memcpy;
+                if (!dest->variable->function_arguments.empty())
+                    dest->ctype = dest->variable->function_arguments[0]->type;
+                dest->a = MakePointerToArrayItem(variable, offset, e);
+                dest->a->next_node = src;
+                dest->a->next_node->next_node = MakeCNodeNumberSizeT(size, node->e);
             }
-            dest->type = CNT_OPERATOR;
-            dest->operator_code = COP_SET;
-            dest->a = MakeCNodeDeaddr2(MakePointerToArrayItem(variable, offset, e));
-            assert(src);
-            dest->b = src;
-            dest->ctype = src->ctype;
-
+            offset += string_size;
+        } else {
+            if (!NodeIsNumber0(src)) {
+                if (node->type != CNT_DECLARE_VARIABLE) {
+                    dest->next_node = CNODE({e : e});
+                    dest = dest->next_node;
+                }
+                dest->type = CNT_OPERATOR;
+                dest->operator_code = COP_SET;
+                dest->a = MakeCNodeDeaddr2(MakePointerToArrayItem(variable, offset, e));
+                dest->b = src;
+                dest->ctype = src->ctype;
+            }
             offset += item_size;
-
-            src = src->next_node;
-            dest->b->next_node = nullptr;
         }
-    }
 
-    if (offset < total_size && p.programm.memset) {
-        if (offset > 0) {
-            dest->next_node = CNODE({e : e});
-            dest = dest->next_node;
-        }
-        // TODO: Написать оптимизатор заменяющий вызов memset на более короткий код. Если осталось 2 байта, то
-        // использовать var = 0.
-        dest->type = CNT_FUNCTION_CALL;
-        dest->variable = p.programm.memset;
-        if (!dest->variable->function_arguments.empty())
-            dest->ctype = dest->variable->function_arguments[0]->type;
-        dest->a = MakePointerToArrayItem(variable, offset, e);
-        dest->a->next_node = MakeCNodeNumberSizeT(0, e);
-        dest->a->next_node->next_node = MakeCNodeNumberSizeT(total_size - offset, e);
+        src = src_next;
     }
 
     dest->next_node = saved_next_node;
@@ -133,6 +136,9 @@ static bool PrepareLocalArrayInit(Prepare &p, CNodePtr &node) {
 }
 
 bool PrepareLocalVariablesInit(Prepare &p, CNodePtr &node) {
+    if (!p.programm.memset || !p.programm.memcpy)
+        return false;
+
     if (node->type == CNT_DECLARE_VARIABLE && node->variable->body != nullptr && !node->variable->type.flag_static) {
         if (node->ctype.IsArray())
             return PrepareLocalArrayInit(p, node);
