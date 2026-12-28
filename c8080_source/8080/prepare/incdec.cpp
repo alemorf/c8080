@@ -32,28 +32,41 @@ static inline void IncDec(CNodePtr &node) {
     if (node->a->type != CNT_MONO_OPERATOR || node->a->mono_operator_code != MOP_DEADDR)
         CThrow(node, "lvalue required as left operand of assignment");  // gcc
 
-    // Replace
-    // INC(DEADDR(y))
-    // with
-    // SET(DEADDR(POP(y)), ADD(DEADDR(PUSH(y)), item_size)))
-
+    const bool post = (node->mono_operator_code == MOP_POST_INC || node->mono_operator_code == MOP_POST_DEC);
     CNodePtr y = node->a->a;
 
-    node->a = MakeCNodeDeaddr2(CNODE({CNT_POP, ctype : y->ctype, e : y->e}));
+    if (y->IsConstNode()) {
+        // Replace
+        // INC(DEADDR(y))
+        // with
+        // SET(DEADDR(y), ADD(DEADDR(y), item_size))
+        CNodePtr a = CopyNode(node->a);
+        node->b = CNODE({CNT_OPERATOR, a : a, b : number, ctype : a->ctype, operator_code : op, e : node->e});
+        node->type = CNT_OPERATOR;
+        node->operator_code = COP_SET;
+    } else {
+        // Replace
+        // INC(DEADDR(y))
+        // with
+        // SET(DEADDR(POP(y)), ADD(DEADDR(PUSH(y)), item_size)))
 
-    node->b = CNODE({
-        CNT_OPERATOR,
-        a : MakeCNodeDeaddr2(CNODE({CNT_PUSH, a : y, ctype : y->ctype, e : y->e})),
-        b : number,
-        ctype : node->a->ctype,
-        operator_code : op,
-        e : node->e
-    });
+
+        node->a = MakeCNodeDeaddr2(CNODE({CNT_POP, ctype : y->ctype, e : y->e}));
+
+        node->b = CNODE({
+            CNT_OPERATOR,
+            a : MakeCNodeDeaddr2(CNODE({CNT_PUSH, a : y, ctype : y->ctype, e : y->e})),
+            b : number,
+            ctype : node->a->ctype,
+            operator_code : op,
+            e : node->e
+        });
+    }
 
     node->type = CNT_OPERATOR;
     node->operator_code = COP_SET;
 
-    if (node->mono_operator_code == MOP_POST_INC || node->mono_operator_code == MOP_POST_DEC) {
+    if (post) {
         const auto back_op = inc ? COP_SUB : COP_ADD;
 
         CNodePtr n = node->next_node;
