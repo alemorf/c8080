@@ -44,7 +44,10 @@ int main(int, char **) {
     array[f()]++;
     printf("%u %u %u\n", array[0], array[1], f_count);  // ASSERT: 2 6 1
 
-    uint16_t array16[] = {10, 60};
+    uint16_t array16[] = {
+        10,
+        60,
+    };
     f_count = 0;
     array16[f()]++;
     printf("%u %u %u\n", array16[0], array16[1], f_count);  // ASSERT: 11 60 1
@@ -58,6 +61,19 @@ int main(int, char **) {
     printf("%d\n", a32 <= b32);  // ASSERT: 1
     printf("%d\n", a32 > b32);   // ASSERT: 0
     printf("%d\n", a32 >= b32);  // ASSERT: 0
+
+    char text1[10] = "Hello";
+    printf("%s %u %u\n", text1, text1[6], text1[9]);  // ASSERT: Hello 0 0
+
+    char text2[] = {
+        "Good",
+    };
+    printf("%s %u\n", text2, sizeof(text2));  // ASSERT: Good 5
+
+    char text3[4] =
+        "Tr"
+        "im";
+    printf("%c %u\n", text3[3], sizeof(text3));  // ASSERT: m 4
 
     return 0;
 }

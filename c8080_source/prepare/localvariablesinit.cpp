@@ -20,18 +20,20 @@
 #include "../c/tools/makecnode.h"
 #include "../c/tools/nodeisnumber.h"
 
-static CNodePtr MakeNumber(uint64_t number, const CErrorPosition &e) {
-    return CNODE({CNT_NUMBER, ctype : CType{CBT_SIZE}, number : {u : number}, e : e});
-}
-
 static CNodePtr MakePointerToArrayItem(const CVariablePtr &variable, uint64_t offset, const CErrorPosition &e) {
     CNodePtr result = CNODE({CNT_LOAD_VARIABLE, ctype : variable->type, variable : variable, e : e});
 
     if (offset == 0)
         return result;
 
-    return CNODE(
-        {CNT_OPERATOR, a : result, b : MakeNumber(offset, e), ctype : variable->type, operator_code : COP_ADD, e : e});
+    return CNODE({
+        CNT_OPERATOR,
+        a : result,
+        b : MakeCNodeNumberSizeT(offset, e),
+        ctype : variable->type,
+        operator_code : COP_ADD,
+        e : e
+    });
 }
 
 static size_t GetCountWoZeroTail(CNodePtr node) {
@@ -72,26 +74,42 @@ static bool PrepareLocalArrayInit(Prepare &p, CNodePtr &node) {
     const size_t total_size = node->ctype.SizeOf(e);
     assert(total_size);  // Иначе останется CNT_DECLARE_VARIABLE. Но массив нулевого размера с инициализацией не бывает.
 
-    // TODO: Сделать константный массив и копировать из него
-
-    size_t i, count = GetCountWoZeroTail(src);
     uint64_t offset = 0;
-    for (i = 0; i < count; i++) {
-        if (offset > 0) {
-            dest->next_node = CNODE({e : e});
-            dest = dest->next_node;
+
+    if (src->type == CNT_IMMEDIATE_STRING && !src->next_node) {
+        if (p.programm.memcpy) {
+            size_t size = std::min(total_size, src->const_string->text.size() + 1);
+            src->type = CNT_CONST_STRING;
+            dest->type = CNT_FUNCTION_CALL;
+            dest->variable = p.programm.memcpy;
+            if (!dest->variable->function_arguments.empty())
+                dest->ctype = dest->variable->function_arguments[0]->type;
+            dest->a = MakePointerToArrayItem(variable, offset, e);
+            dest->a->next_node = src;
+            dest->a->next_node->next_node = MakeCNodeNumberSizeT(size, node->e);
+            offset += size;
         }
-        dest->type = CNT_OPERATOR;
-        dest->operator_code = COP_SET;
-        dest->a = MakeCNodeDeaddr2(MakePointerToArrayItem(variable, offset, e));
-        assert(src);
-        dest->b = src;
-        dest->ctype = src->ctype;
+    } else {
+        // TODO: Сделать константный массив и копировать из него
 
-        offset += item_size;
+        size_t i, count = GetCountWoZeroTail(src);
+        for (i = 0; i < count; i++) {
+            if (offset > 0) {
+                dest->next_node = CNODE({e : e});
+                dest = dest->next_node;
+            }
+            dest->type = CNT_OPERATOR;
+            dest->operator_code = COP_SET;
+            dest->a = MakeCNodeDeaddr2(MakePointerToArrayItem(variable, offset, e));
+            assert(src);
+            dest->b = src;
+            dest->ctype = src->ctype;
 
-        src = src->next_node;
-        dest->b->next_node = nullptr;
+            offset += item_size;
+
+            src = src->next_node;
+            dest->b->next_node = nullptr;
+        }
     }
 
     if (offset < total_size && p.programm.memset) {
@@ -102,13 +120,12 @@ static bool PrepareLocalArrayInit(Prepare &p, CNodePtr &node) {
         // TODO: Написать оптимизатор заменяющий вызов memset на более короткий код. Если осталось 2 байта, то
         // использовать var = 0.
         dest->type = CNT_FUNCTION_CALL;
-        dest->ctype = CType{CBT_VOID};
         dest->variable = p.programm.memset;
+        if (!dest->variable->function_arguments.empty())
+            dest->ctype = dest->variable->function_arguments[0]->type;
         dest->a = MakePointerToArrayItem(variable, offset, e);
-        dest->a->next_node = MakeNumber(0, e);
-        dest->a->next_node->next_node = MakeNumber(total_size - offset, e);
-        if (!p.programm.memset->type.function_args.empty())
-            dest->ctype = p.programm.memset->type.function_args[0].type;
+        dest->a->next_node = MakeCNodeNumberSizeT(0, e);
+        dest->a->next_node->next_node = MakeCNodeNumberSizeT(total_size - offset, e);
     }
 
     dest->next_node = saved_next_node;

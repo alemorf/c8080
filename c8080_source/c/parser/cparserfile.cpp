@@ -1374,12 +1374,41 @@ CNodePtr CParserFile::ParseFunctionBody2() {
     return node;
 }
 
+CNodePtr CParserFile::ParseInitString(CType &type, bool can_change_size) {
+    CNodePtr init = ParseExpression();
+    if (init->type != CNT_CONST_STRING || init->ctype.pointers.size() != 1 || !init->ctype.pointers[0].is_array) {
+        programm.Error(init->e, "only const string or array");
+        return nullptr;
+    }
+    const size_t items_count = init->ctype.pointers[0].array_size;
+    if (can_change_size && type.pointers.back().is_array && type.pointers.back().array_size == 0)
+        type.pointers.back().array_size = items_count;
+
+    // Constant strings can be truncated
+
+    init->type = CNT_IMMEDIATE_STRING;
+    init->ctype = type;  // signed char <-> unsigned char
+    return init;
+}
+
 CNodePtr CParserFile::ParseInitBlock(CType &type, bool can_change_size, bool multidim_array) {
     if (!type.pointers.empty() && type.pointers.back().is_array) {
+        CErrorPosition e(l);
+        const bool want_string = type.pointers.size() == 1 && type.SizeOfBase(e) == 1;
+
         // List
         if (l.IfToken("{")) {
+            // Valid: char str[] = { "Test" };
+            if (want_string && l.token == CT_STRING2) {
+                CNodePtr result = ParseInitString(type, can_change_size);
+                l.IfToken(",");
+                l.NeedToken("}");
+                return result;
+            }
+
             CType element_type = type;
             element_type.pointers.pop_back();
+
             CNodeList init;
             size_t items_count = 0;
             for (;;) {
@@ -1419,25 +1448,8 @@ CNodePtr CParserFile::ParseInitBlock(CType &type, bool can_change_size, bool mul
             return init.first;
         }
 
-        // String
-        CErrorPosition e(l);
-        if (type.pointers.size() == 1 && type.SizeOfBase(e) == 1 && type.pointers.back().is_array) {
-            CNodePtr init = ParseExpression();
-            if (init->type != CNT_CONST_STRING || init->ctype.pointers.size() != 1 ||
-                !init->ctype.pointers[0].is_array) {
-                programm.Error(init->e, "only const string or array");
-                return nullptr;
-            }
-            const size_t items_count = init->ctype.pointers[0].array_size;
-            if (can_change_size && type.pointers.back().is_array && type.pointers.back().array_size == 0)
-                type.pointers.back().array_size = items_count;
-
-            // Constant strings can be truncated
-
-            init->type = CNT_IMMEDIATE_STRING;
-            init->ctype = type;  // signed char <-> unsigned char
-            return init;
-        }
+        if (want_string)
+            return ParseInitString(type, can_change_size);
 
         l.SyntaxError();
         return nullptr;

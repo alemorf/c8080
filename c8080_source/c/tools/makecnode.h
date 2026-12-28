@@ -23,4 +23,4 @@
 CNodePtr MakeCNodeAddr(CNodePtr a);
 CNodePtr MakeCNodeDeaddr(CNodePtr a);
 CNodePtr MakeCNodeDeaddr2(CNodePtr a);
-CNodePtr MakeCNodeNumberSizeT(uint64_t number, CErrorPosition &e);
+CNodePtr MakeCNodeNumberSizeT(uint64_t number, const CErrorPosition &e);

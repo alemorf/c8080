@@ -39,7 +39,7 @@ CNodePtr MakeCNodeDeaddr2(CNodePtr a) {
     return r;
 }
 
-CNodePtr MakeCNodeNumberSizeT(uint64_t number, CErrorPosition &e) {
+CNodePtr MakeCNodeNumberSizeT(uint64_t number, const CErrorPosition &e) {
     CNodePtr node = CNODE({CNT_NUMBER, e : e});
     node->ctype.base_type = CBT_SIZE;
     node->number.u = number & C_SIZE_MAX;  // TODO: Show warning

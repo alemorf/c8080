@@ -815,7 +815,7 @@ void __o_or_32() {
 
 // Example: uint32_t dehl, stack; dehl ^= stack;
 // Input: dehl, dword in stack
-// Output: dehl
+// Output: dehl, flag_z
 
 void __o_xor_32() {
     asm {
