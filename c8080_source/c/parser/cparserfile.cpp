@@ -924,9 +924,20 @@ CNodePtr CParserFile::ParseExpressionValue() {
     long double f = 0;
     CBaseType type;
     if (l.IfFloat(f, type)) {
-        CNodePtr node = CNODE({CNT_NUMBER, e : e});
-        node->number.ld = f;
-        node->ctype.base_type = type;
+        CNodePtr node = CNODE({CNT_NUMBER, ctype : CType{type}, e : e});
+        switch(type) {
+            case CBT_FLOAT:
+                node->number.f = f;
+                break;
+            case CBT_DOUBLE:
+                node->number.d = f;
+                break;
+            case CBT_LONG_DOUBLE:
+                node->number.ld = f;
+                break;
+            default:
+                l.ThrowSyntaxError();
+        }
         return node;
     }
 
