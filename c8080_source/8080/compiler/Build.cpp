@@ -263,8 +263,7 @@ bool Compiler::Case_Empty(CNodePtr &node, AsmRegister reg) {
 }
 
 bool Compiler::Case_Direct(CNodePtr &node, AsmRegister reg) {
-    assert(reg == REG_NONE);
-    Build(node->a, REG_NONE);
+    Build(node->a, reg);
     return true;
 }
 
