@@ -38,7 +38,7 @@ static bool ReplaceOpSigned(CNodePtr &node, COperatorCode op, int64_t max) {
 }
 
 static bool ReplaceOp(CNodePtr &node, COperatorCode op) {
-    switch (node->ctype.GetAsmType()) {
+    switch (node->a->ctype.GetAsmType()) {
         case CBT_UINT8:
             return ReplaceOpUnsigned(node, op, UINT8_MAX);
         case CBT_INT8:
