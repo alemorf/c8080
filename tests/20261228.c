@@ -20,31 +20,31 @@
 
 int main(int, char **) {
     int8_t a = 5;
-    printf("%d %d\n", a > 127, a <= 127); // ASSERT: 0 1
-    printf("%d %d\n", a > 32767, a <= 32767); // ASSERT: 0 1
-    printf("%d %d\n", a > 2147483647, a <= 2147483647); // ASSERT: 0 1
+    printf("%d %d\n", a > 127, a <= 127);                // ASSERT: 0 1
+    printf("%d %d\n", a > 32767, a <= 32767);            // ASSERT: 0 1
+    printf("%d %d\n", a > 2147483647, a <= 2147483647);  // ASSERT: 0 1
 
     int8_t r;
     r = +a;
-    printf("%d\n", r); // ASSERT: 5
+    printf("%d\n", r);  // ASSERT: 5
 
     char s1[2][4] = {"ab", "cde"};
-    printf("%s %s\n", s1[0], s1[1]); // ASSERT: ab cde
+    printf("%s %s\n", s1[0], s1[1]);  // ASSERT: ab cde
 
     char s2[2][4] = {{"ab"}, "cde"};
-    printf("%s %s\n", s2[0], s2[1]); // ASSERT: ab cde
+    printf("%s %s\n", s2[0], s2[1]);  // ASSERT: ab cde
 
     char s3[2][4] = {{'a', 'b'}, "cde"};
-    printf("%s %s\n", s3[0], s3[1]); // ASSERT: ab cde
+    printf("%s %s\n", s3[0], s3[1]);  // ASSERT: ab cde
 
     char s4[2][4] = {{"abc"}, "cde"};
-    printf("%s %s\n", s4[0], s4[1]); // ASSERT: abc cde
+    printf("%s %s\n", s4[0], s4[1]);  // ASSERT: abc cde
 
     char s5[1][2][4] = {{{"abc"}, "cde"}};
-    printf("%s %s\n", s5[0][0], s5[0][1]); // ASSERT: abc cde
+    printf("%s %s\n", s5[0][0], s5[0][1]);  // ASSERT: abc cde
 
     char s6[3][4] = {"", "abcd", "x"};
-    printf("[%s] %s\n", s6[0], s6[1]); // ASSERT: [] abcdx
+    printf("[%s] %s\n", s6[0], s6[1]);  // ASSERT: [] abcdx
 
     return 0;
 }

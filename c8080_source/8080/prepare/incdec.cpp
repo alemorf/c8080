@@ -50,7 +50,6 @@ static inline void IncDec(CNodePtr &node) {
         // with
         // SET(DEADDR(POP(y)), ADD(DEADDR(PUSH(y)), item_size)))
 
-
         node->a = MakeCNodeDeaddr2(CNODE({CNT_POP, ctype : y->ctype, e : y->e}));
 
         node->b = CNODE({
