@@ -147,11 +147,10 @@ void CMacroizer::NextToken0() {
             if (mi == macro.end())
                 break;
             std::shared_ptr<Macro> mp = mi->second;
-            while (mp->prev && mp->is_macro_arg != 0 && mp->is_macro_arg != macro_arg_level) {
+            while (mp && mp->is_macro_arg != 0 && mp->is_macro_arg != macro_arg_level)
                 mp = mp->prev;
-                if (mp == nullptr)
-                    goto break2;
-            }
+            if (mp == nullptr)
+                break;
             if (mp->disabled != 0 && mp->disabled_level != macro_arg_level)  // Macro should not call itself
                 break;
             Macro &m = *mp;
@@ -196,8 +195,8 @@ void CMacroizer::NextToken0() {
             m.disabled++;                        // Macro should not call itself
             m.disabled_level = macro_arg_level;  // For nested calls of the same macro
             Enter(&m, m.body, m.name);
-            if (m.is_macro_arg)
-                macro_arg_level -= 2;
+            if (m.is_macro_arg && m.args_mode == CMAM_NONE)
+                macro_arg_level = m.parent_arg_level;
             continue;
         }
 
@@ -209,7 +208,6 @@ void CMacroizer::NextToken0() {
     //   #define C(S) #S #
     //   #define B(S) C(S) S
     //   const char* b = B(Hello);
-break2:
     if (!(token_size == 1 && token_data[0] == '#'))
         while (cursor[0] == 0)
             if (!Leave())
@@ -345,6 +343,7 @@ void CMacroizer::AddMacro(const char *name, const char *body, size_t size, const
     if (args != nullptr)
         m->args = *args;
     m->is_macro_arg = is_macro_arg ? (macro_arg_level + 1) : 0;
+    m->parent_arg_level = macro_arg_level;
     auto &i = macro[m->name];
     m->prev = i;
     i = m;

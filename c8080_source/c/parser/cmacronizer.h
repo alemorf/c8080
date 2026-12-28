@@ -41,6 +41,7 @@ protected:
         std::shared_ptr<Macro> prev;
         CMacroArgsMode args_mode{CMAM_NONE};
         size_t is_macro_arg{};
+        size_t parent_arg_level{};
     };
 
     struct Stack {
