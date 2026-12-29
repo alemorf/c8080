@@ -79,14 +79,14 @@ void compare(uint8_t a, uint8_t r8_xhl_or_const_number);
 
 // Команда compare скрыто вызывается в конструкциях: "if (a ==", "while (a >=", "for (; a !="
 
-// *** Циклической сдвиг A через флаг СF ***
+// *** Циклический сдвиг A через флаг СF ***
 // carry_rotate_left(a, const_num)   | RAL         | CF       | 4 такта
 // carry_rotate_right(a, const_num)  | RAR         | CF       | 4 такта
 
 void carry_rotate_left(uint8_t a, uint8_t const_number);
 void carry_rotate_right(uint8_t a, uint8_t const_number);
 
-// *** Циклической сдвиг A ***
+// *** Циклический сдвиг A ***
 // cyclic_rotate_left(a, const_num)  | RLC         | CF       | 4 такта
 // cyclic_rotate_right(a, const_num) | RRC         | CF       | 4 такта
 
@@ -110,21 +110,21 @@ void swap(uint16_t hl, uint16_t de_or_xsp);
 void invert(uint8_t a);
 
 // *** Арифметические и логические операции ***
-// a += r8                  | add r8               | нет      | 4 такта
-// a += *hl                 | add m                | нет      | 7 тактов
-// a += const_number        | adi const_number     | нет      | 7 тактов
-// a -= *hl                 | sub r8               | нет      | 4 такта
-// a -= r8                  | sub m                | нет      | 7 тактов
-// a -= const_number        | sui const_number     | нет      | 7 тактов
-// a &= r8                  | and r8               | нет      | 4 такта
-// a &= *hl                 | and m                | нет      | 7 тактов
-// a &= const_number        | ani const_number     | нет      | 7 тактов
-// a |= r8                  | ora r8               | нет      | 4 такта
-// a |= *hl                 | ora m                | нет      | 7 тактов
-// a |= const_number        | ori const_number     | нет      | 7 тактов
-// a ^= r8                  | xor r8               | нет      | 4 такта
-// a ^= *hl                 | xor m                | нет      | 7 тактов
-// a ^= const_number        | xri const_number     | нет      | 7 тактов
+// a += r8                  | add r8               | все      | 4 такта
+// a += *hl                 | add m                | все      | 7 тактов
+// a += const_number        | adi const_number     | все      | 7 тактов
+// a -= r8                  | sub r8               | все      | 4 такта
+// a -= *hl                 | sub m                | все      | 7 тактов
+// a -= const_number        | sui const_number     | все      | 7 тактов
+// a &= r8                  | and r8               | все      | 4 такта
+// a &= *hl                 | and m                | все      | 7 тактов
+// a &= const_number        | ani const_number     | все      | 7 тактов
+// a |= r8                  | ora r8               | все      | 4 такта
+// a |= *hl                 | ora m                | все      | 7 тактов
+// a |= const_number        | ori const_number     | все      | 7 тактов
+// a ^= r8                  | xor r8               | все      | 4 такта
+// a ^= *hl                 | xor m                | все      | 7 тактов
+// a ^= const_number        | xri const_number     | все      | 7 тактов
 // hl += r16                | dad r16              | CF       | 10 тактов
 // r8++                     | inr r8               | кроме CF | 5 тактов
 // r8--                     | dcr r8               | кроме CF | 5 тактов
@@ -137,7 +137,7 @@ void invert(uint8_t a);
 // return;                  | ret                  | нет      | 10 тактов
 // if (flag_?) return;      | r?                   | нет      | 5 или 11 тактов
 
-// Заметте, что if (flag_?) { return; } компилируется как jmp $+4 и ret
+// Заметьте, что if (flag_?) { return; } компилируется как jmp $+4 и ret
 
 // *** Переход и вызов подпрограммы ***
 // function()               | call function        | нет      | 17 тактов
@@ -163,7 +163,7 @@ void invert(uint8_t a);
 //
 // аналогично
 //
-// a |= n;
+// a |= b;
 // if (flag_z) return;
 //
 // Для наглядности при вызове подпрограммы в скобках можно разместить команды.
@@ -191,13 +191,13 @@ void invert(uint8_t a);
 //
 // do { a = in(10); compare(a, 5); } while(flag_nz);
 //
-// Вмеcто имени функции можно использовать адрес в памяти.
+// Вместо имени функции можно использовать адрес в памяти.
 //
 // 100()
 //
 // Это просто запись в Си без приведения типа
 //
-// typedef (void(*function_t)();
+// typedef void(*function_t)();
 // ((function_t)100)()
 //
 // Если последняя команда в функции это call, то она заменяется на jmp
@@ -211,6 +211,7 @@ uint8_t flag_nc();
 uint8_t flag_m();
 uint8_t flag_p();
 uint8_t flag_pe();
+uint8_t flag_po();
 
 // Конструкция
 //   push_pop(A) { B }
@@ -220,12 +221,12 @@ uint8_t flag_pe();
 //   pop(A)
 
 // *** Сложение/вычитание с флагом переноса ***
-// carry_add(a, r8)           | adc r8            | нет      | 4 такта
-// carry_add(a, *hl)          | adc m             | нет      | 7 тактов
-// carry_add(a, const_number) | aci const_number  | нет      | 7 тактов
-// carry_sub(a, r8)           | sbc r8            | нет      | 4 такта
-// carry_sub(a, *hl)          | sbc m             | нет      | 7 тактов
-// carry_sub(a, const_number) | sbi const_number  | нет      | 7 тактов
+// carry_add(a, r8)           | adc r8            | все      | 4 такта
+// carry_add(a, *hl)          | adc m             | все      | 7 тактов
+// carry_add(a, const_number) | aci const_number  | все      | 7 тактов
+// carry_sub(a, r8)           | sbc r8            | все      | 4 такта
+// carry_sub(a, *hl)          | sbc m             | все      | 7 тактов
+// carry_sub(a, const_number) | sbi const_number  | все      | 7 тактов
 
 void carry_add(uint8_t a, uint8_t r8_xhl_const_number);
 void carry_sub(uint8_t a, uint8_t r8_xhl_const_number);
@@ -321,6 +322,9 @@ inline uint8_t flag_m(...) {
 inline uint8_t flag_p(...) {
     return 0;
 }
+inline uint8_t flag_po(...) {
+    return 0;
+}
 inline uint8_t flag_pe(...) {
     return 0;
 }
@@ -338,6 +342,10 @@ inline uint8_t compare(Register &a, unsigned) {
 }
 inline void set_flag_c() {
 }
+inline void carry_add(Register &a, unsigned) {
+}
+inline void carry_sub(Register &a, unsigned) {
+}
 inline void carry_rotate_left(Register &a, uint8_t const_number) {
 }
 inline void carry_rotate_right(Register &a, uint8_t const_number) {
@@ -349,6 +357,16 @@ inline void cyclic_rotate_right(Register &a, uint8_t const_number) {
 inline void swap(Register &a, Register &b) {
 }
 inline void invert(Register &a) {
+}
+inline void enable_interrupts(void) {
+}
+inline void disable_interrupts(void) {
+}
+inline void nop(void) {
+}
+inline void halt(void) {
+}
+inline void daa(void) {
 }
 
 #define push_pop(...) for (push(__VA_ARGS__);; pop(__VA_ARGS__))
