@@ -21,6 +21,7 @@
 #include <stdint.h>
 #include <c8080/c8080.h>
 
+void *__global memchr(const void *buffer, uint8_t byte, size_t size) __link("string_h/memchr.c");
 int8_t __global memcmp(const void *buffer1, const void *buffer2, size_t size) __link("string_h/memcmp.c");
 void *__global memcpy(void *destination, const void *source, size_t size); /* internal.c */
 void *__global memmove(void *destination, const void *source, size_t size) __link("string_h/memmove.c");
