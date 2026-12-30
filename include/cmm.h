@@ -284,6 +284,12 @@ public:
     Register &operator-=(unsigned) {
         return *this;
     }
+    Register &operator<<=(unsigned) {
+        return *this;
+    }
+    Register &operator*=(unsigned) {
+        return *this;
+    }
     Register &operator++(int) {
         return *this;
     }
