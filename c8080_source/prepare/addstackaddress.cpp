@@ -18,38 +18,60 @@
 #include "index.h"
 #include "../c/tools/getnumberasuint64.h"
 
-// Replace
-// CNT_OPERATOR.COP_ADD(CNT_STACK_ADDRESS(A) / CNT_ARG_STACK_ADDRESS(A), B).
-// with:
-// CNT_STACK_ADDRESS(A + B) / CNT_ARG_STACK_ADDRESS(A + B).
-
 // Operation A[B] for stack variables is parsed into ADD(STACK_ADDRESS(A), B).
 
-static inline bool Prepare8080AddWithStackAddress2(CNodePtr &node, CNodePtr stack, CNodePtr number) {
-    if (number->type == CNT_NUMBER) {
-        if (stack->type == CNT_STACK_ADDRESS || stack->type == CNT_ARG_STACK_ADDRESS) {
-            stack->number.u += GetNumberAsUint64(number);
+static inline bool IsStackAddressNode(const CNodePtr &node) {
+    return node->type == CNT_STACK_ADDRESS || node->type == CNT_ARG_STACK_ADDRESS;
+}
+
+static inline CNodePtr FindInnerStackAddress(const CNodePtr &node) {
+    if (node->type == CNT_OPERATOR && node->operator_code == COP_ADD) {
+        if (IsStackAddressNode(node->a))
+            return node->a;
+        if (IsStackAddressNode(node->b))
+            return node->b;
+        CNodePtr result = FindInnerStackAddress(node->a);
+        if (result)
+            return result;
+        return FindInnerStackAddress(node->b);
+    }
+    return nullptr;
+}
+
+static inline bool Prepare8080AddWithStackAddress2(const CNodePtr &a, const CNodePtr &b) {
+    if (b->type == CNT_NUMBER) {
+        // Replace
+        // ADD(STACK_ADDRESS(A), B)   or ARG_STACK_ADDRESS
+        // with
+        // STACK_ADDRESS(A + B)
+
+        if (IsStackAddressNode(a)) {
+            a->number.u += GetNumberAsUint64(b);
             return true;
         }
-#if 0
-        if (stack->type == CNT_CONVERT &&
-            (stack->a->type == CNT_STACK_ADDRESS || stack->a->type == CNT_ARG_STACK_ADDRESS)) {
-            stack->a->number.u += GetNumberAsUint64(number);
+
+        // Replace
+        // ADD(ADD(STACK_ADDRESS(A), C), B)   or ARG_STACK_ADDRESS
+        // with
+        // ADD(STACK_ADDRESS(A + B), C)
+
+        CNodePtr x = FindInnerStackAddress(a);
+        if (x) {
+            x->number.u += GetNumberAsUint64(b);
             return true;
         }
-#endif
     }
     return false;
 }
 
 bool PrepareAddWithStackAddress(Prepare &, CNodePtr &node) {
     if (node->type == CNT_OPERATOR && node->operator_code == COP_ADD) {
-        if (Prepare8080AddWithStackAddress2(node, node->a, node->b)) {
-            DeleteNode(node, 'a');
+        if (Prepare8080AddWithStackAddress2(node->a, node->b)) {
+            DeleteNodeSaveType(node, 'a');
             return true;
         }
-        if (Prepare8080AddWithStackAddress2(node, node->b, node->a)) {
-            DeleteNode(node, 'b');
+        if (Prepare8080AddWithStackAddress2(node->b, node->a)) {
+            DeleteNodeSaveType(node, 'b');
             return true;
         }
     }

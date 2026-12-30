@@ -48,6 +48,7 @@ static const PrepareFunctionType prepare_function_list[] = {
     PrepareCompareOperators,
     PrepareCopyStruct,
     PrepareRemoveDead,
+    PrepareAddConstantChain,
     nullptr,
 };
 

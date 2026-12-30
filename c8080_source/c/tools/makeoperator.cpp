@@ -282,6 +282,10 @@ CNodePtr MakeOperator(COperatorCode o, CNodePtr a, CNodePtr b, const CErrorPosit
     assert(a != nullptr);
     assert(b != nullptr);
 
+    // This does not reflect the sources, but MakeOperator doesn't produce a tree identical to the source code anyway.
+    if (o == COP_ADD && !a->ctype.IsPointer() && b->ctype.IsPointer())
+        return MakeOperator(o, b, a, e, cmm);
+
     CNodePtr node = CNODE({CNT_OPERATOR, a : a, b : b, operator_code : o, e : e});
 
     // pointer += number, pointer -= number, pointer + number, pointer - number

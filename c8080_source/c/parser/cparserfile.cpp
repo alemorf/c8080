@@ -925,7 +925,7 @@ CNodePtr CParserFile::ParseExpressionValue() {
     CBaseType type;
     if (l.IfFloat(f, type)) {
         CNodePtr node = CNODE({CNT_NUMBER, ctype : CType{type}, e : e});
-        switch(type) {
+        switch (type) {
             case CBT_FLOAT:
                 node->number.f = f;
                 break;
