@@ -16,6 +16,7 @@
  */
 
 #include "common.h"
+#include <algorithm>
 #include <stdexcept>
 
 namespace I8080 {
