@@ -787,6 +787,8 @@ CNodePtr CParserFile::ParseExpressionK() {
                             e, "invalid type argument of unary '*' (have '" + result->ctype.ToString() + "')");  // gcc
                 } else {
                     result->ctype.pointers.pop_back();
+                    if (!result->ctype.pointers.empty() && result->ctype.pointers.back().is_array)
+                        result->type = CNT_CONVERT;
                 }
                 break;
             case MOP_ADDR:

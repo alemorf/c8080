@@ -17,19 +17,31 @@
 
 #include <stdio.h>
 
-void p(char *s) { printf("%s", s); }
+void p(char *s) {
+    printf("%s", s);
+}
 
-int main(int, char**) {
+int main(int, char **) {
 #ifdef __GNUC__
-    printf("Hello\n"); // Segmentation fault
+    printf("Hello\n");  // Segmentation fault
 #else
     "hello\n"[0] = 'H';
-    printf("hello\n"); // ASSERT: Hello
+    printf("hello\n");  // ASSERT: Hello
 #endif
 
     char *q = "zz";
     char *a[2] = {"ab", "cde"};
-    p("ab\n"); // ASSERT: ab
+    p("ab\n");  // ASSERT: ab
+
+    short m[3][10] = {{0}};
+    m[1][2] = 7;
+    m[0][0] = 11;
+    printf("%d\n", (int)(m + 1) - (int)m);  // ASSERT: 20
+
+    printf("%d\n", **m);                    // ASSERT: 11
+    printf("%d\n", (*(m + 1))[2]);          // ASSERT: 7
+    printf("%d\n", *(*(m + 1) + 2));        // ASSERT: 7
+    printf("%d\n", (int)sizeof(*(m + 1)));  // ASSERT: 20
 
     return 0;
 }
