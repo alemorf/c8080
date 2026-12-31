@@ -895,7 +895,6 @@ CNodePtr CParserFile::ParseExpressionValue() {
     if (l.IfString2(str, &cparser.codepage)) {
         CNodePtr result = CNODE({CNT_CONST_STRING, e : e});
         result->ctype.base_type = CBT_CHAR;
-        result->ctype.flag_const = true;
         result->ctype.pointers.push_back(CPointer(str.size() + 1));
         result->const_string = programm.RegisterConstString(CString(programm.SaveString(str), str.size()));
         return result;
